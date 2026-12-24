@@ -233,12 +233,13 @@ const COPIHUES = [[-34, 4], [-4, 34], [34, -4], [4, -34]].map(es);
 /* Criaturas de la selva y arbustos: se define una esquina y se refleja, para que sea justo */
 const refl = p => [-p[1], -p[0]], cuatro = p => [p, refl(p), esp(p), esp(refl(p))];
 const mitad = (p, a, b) => [{ clase: a, p }, { clase: b, p: refl(p) }, { clase: a, p: esp(p) }, { clase: b, p: esp(refl(p)) }];
-const CAMPOS = [...mitad([-30, -8], 'anchimallen', 'huallepen'), ...mitad([-27, 13], 'colocolo', 'chonchon'), ...mitad([-34.6, -18], 'chonchon', 'colocolo'), ...mitad([-17.6, -1.2], 'chonchon', 'colocolo'), { clase: 'carbunclo', p: [-11.5, -11.5] }, { clase: 'carbunclo', p: [11.5, 11.5] }].map(c => ({ ...c, p: es(c.p) }));
+const CAMPOS = [...mitad([-30, -8], 'anchimallen', 'huallepen'), ...mitad([-27, 13], 'colocolo', 'chonchon'), ...mitad([-34.6, -18], 'chonchon', 'colocolo'), ...mitad([-17.6, -1.2], 'chonchon', 'guirivilo'), { clase: 'carbunclo', p: [-11.5, -11.5] }, { clase: 'carbunclo', p: [11.5, 11.5] }].map(c => ({ ...c, p: es(c.p) }));
 /* Criaturas. grupo: [cuántas, vida, fuerza, tamaño]; la primera es la principal. vuelve: segundos hasta que reaparece. xp: total del campamento */
 const CRIATURAS = {
   anchimallen: { n: 'Anchimallén', grupo: [[1, 780, 30, 1.15]], alcance: 5, mag: true, xp: 66, vuelve: 95, parte: 10, mejora: 'azul' },
   huallepen: { n: 'Huallepén', grupo: [[1, 860, 34, 1.15]], alcance: 2.2, xp: 66, vuelve: 95, parte: 10, mejora: 'roja' },
-  colocolo: { n: 'Colocolo', grupo: [[1, 480, 28, 1.05], [2, 170, 9, 0.62]], alcance: 2, xp: 55, vuelve: 70, parte: 10 },
+  guirivilo: { n: 'Guirivilo', grupo: [[1, 780, 38, 1.1]], alcance: 2.2, xp: 55, vuelve: 70, parte: 10 },
+  colocolo: { n: 'Gato colocolo', grupo: [[1, 480, 28, 1.05], [2, 170, 9, 0.62]], alcance: 2, xp: 55, vuelve: 70, parte: 10 },
   chonchon: { n: 'Chonchones', grupo: [[1, 300, 15, 1], [3, 150, 9, 0.68]], alcance: 2, mag: true, vel: 6.4, xp: 55, vuelve: 70, parte: 10 },
   carbunclo: { n: 'Carbunclo', grupo: [[1, 420, 0, 1]], alcance: 0, vel: 6.1, xp: 42, vuelve: 80, parte: 40, huye: true } };
 const ARBUSTOS = [[-40.3, -28], [-40, 11], [-13, -20.5], [-30.5, -37.5], [-12.6, 4.2], [-24, 22]].flatMap(cuatro).map(es).map(p => ({ x: p[0], z: p[1], r: 2.5 }));

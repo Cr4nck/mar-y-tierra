@@ -105,3 +105,9 @@ Adolescentes y mayores (quien dirige el juego, 24-12-2026). Tono y aspecto serio
 - En `mapa.js`, `o.k('piedra' | 'muro' | 'adobe' | 'corteza' | 'tablas' | 'tabla' | 'lava' | 'liso')` elige el material de las piezas que siguen; volver siempre a `'liso'`. Las hojas van en `F` (Follaje).
 - El suelo toma el color del dibujo de `suelo()` y el shader elige pasto, tierra, arena o nieve según ese color: el verde tiene que ser el canal más alto en el pasto, y el azul en el agua.
 - En calidad Baja se usa una sola capa por punto, sin relieve ni musgo.
+
+### Selva y súbditos realistas (2026-12-24)
+- Súbditos (`rocar`, `copihuer`, `cangrejor`, `caballitor`) en `figuras_r.py`; pintura reducida a 640 de alto porque salen muchos a la vez.
+- Tren Tren, Kai Kai (sin brazos) y las criaturas de la selva en `criaturas_r.py`. En los tubos que van de atrás hacia adelante el lado del lomo es `-1`; con `1` la pintura sale al revés. Los cuadrúpedos usan `redondo=1` (anillos rectos y pecho cerrado).
+- En `cargarCriatura`, si el cuerpo tiene regla de movimiento (`tela`), las demás partes llevan `tela` en cero; si no, las patas se separan.
+- El Colocolo ahora es un gato colocolo. `guirivilo` ocupa un campamento por lado cerca del río y ataca con un coletazo (`v6/modelos.js`).

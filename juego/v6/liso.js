@@ -1744,7 +1744,7 @@ const PINTADOS={lautaro:{h:2.05,at:'1H_Melee_Attack_Stab',alza:-.1,sep:.16},alic
   caupolican:{h:2.26,arma:1.2,at:'1H_Melee_Attack_Chop',alza:-.25,sep:.2},janequeo:{h:1.94,at:'1H_Melee_Attack_Stab',alza:-.1,sep:.18},rodriguez:{h:2.02,at:'1H_Melee_Attack_Slice_Diagonal',sep:.12},huillac:{h:1.96,at:'Spellcast_Shoot',alza:-.12,sep:.18},
   candelaria:{h:2.0,at:'Spellcast_Shoot',fusil:1,sep:.14},ananuca:{h:1.98,arma:1.9,at:'Spellcast_Shoot',alza:-.12,sep:.18},pincoya:{h:2.0,at:'Spellcast_Shoot',alza:-.12,sep:.2},millalobo:{h:2.0,at:'1H_Melee_Attack_Stab',alza:-.1,sep:.2,nada:2}},FUEGO={roca:1,copihue:1,cherufe:1,anchimallen:2};
 /* criaturas de la selva con cuerpo de persona */
-Object.assign(PINTADOS,{carbunclo:{h:1.62,at:'Use_Item',sep:.3},colocolo:{h:1.66,at:'1H_Melee_Attack_Stab',sep:.16},anchimallen:{h:1.7,at:'Spellcast_Shoot',sep:.12,flota:1,alza:-.12},cherufe:{h:2.35,at:'1H_Melee_Attack_Chop',sep:.2}});
+Object.assign(PINTADOS,{anchimallen:{h:1.7,at:'Spellcast_Shoot',sep:.12,flota:1,alza:-.12},cherufe:{h:2.35,at:'1H_Melee_Attack_Chop',sep:.2}});
 const HEROES={
   lautaro:fichaL({h:1.9,weapon:'lanza_toki',alza:-0.12,at:'1H_Melee_Attack_Stab'},{cuerpo:{edad:'adulto',ancho:1.14,mujer:0},cara:caraL(HM.piel,HM.ojos,3,2,1,3,0),pelo:{estilo:'melena',color:0x2a2628,largo:0},gorro:{gorro:'trarilonko_ancho',ancho:1.06},
     ropa:[['piel',{brazo:2}],['camisa',{c:0xb23a2a,c2:0xf0e2c4,manga:'nada',escote:1}],['pantalon',{c:0x4a3a34,c2:0x4a3a34,largo:'metido'}],['pretina',{c:0x4a3a34}],['calzado',{c:0x7e5838,c2:0xc8a06a,tipo:'bota'}],['coleto',{c:0x7c4a2c,c2:0xe0b45a}],['faja',{c:0xb3262f,c2:0xf6f0e0}],['piel_hombros',{c:0xc89a62,c2:0x9a6c40}],['brazalete',{c:0x7c4a2c,c2:0xe0b45a}]]}),
@@ -1777,8 +1777,8 @@ const matPint=(map,fuego,brillo=1)=>{const m=new THREE.MeshToonMaterial({map,gra
   float bo=pow(1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),3.);outgoingLight+=(diffuseColor.rgb*.7+vec3(.1,.08,.05))*bo*${brillo.toFixed(2)};outgoingLight*=${fuego===2?".66":".78"};outgoingLight=max(mix(vec3(dot(outgoingLight,vec3(.3,.59,.11))),outgoingLight,1.16),0.);
   #include <opaque_fragment>`);};m.onBeforeCompile=m.userData.antes;m.customProgramCacheKey=()=>'pint'+(fuego||0)+brillo+(m.userData.uTela?'t':'');return m;};
 /* figuras realistas: la luz del juego sí las modela, con relieve y brillo propios (horno/mapas.py) */
-const REALES={lautaro:'lautaror',caupolican:'caupolicanr',janequeo:'janequeor',rodriguez:'rodriguezr',candelaria:'candelariar',huillac:'huillacr',pincoya:'pincoyar',ananuca:'ananucar',millalobo:'millalobor',alicanto:'alicantor',cherufe:'cherufer',piuchen:'piuchenr',basilisco:'basiliscor',camahueto:'camahuetor',roca:'rocar',copihue:'copihuer',cangrejo:'cangrejor',caballito:'caballitor',trentren:'trentrenr',kaikai:'kaikair'}; /* personaje: figura. Para volver a la anterior basta quitarlo de aquí (y su regla en colas.js) */
-const TONO_R={trentren:'#b9b9b0',alicanto:0xb89a80,basilisco:0xb08a80,camahueto:0xb8c4b8}; /* láminas claras: se oscurecen para que no se laven con el sol */
+const REALES={lautaro:'lautaror',caupolican:'caupolicanr',janequeo:'janequeor',rodriguez:'rodriguezr',candelaria:'candelariar',huillac:'huillacr',pincoya:'pincoyar',ananuca:'ananucar',millalobo:'millalobor',alicanto:'alicantor',cherufe:'cherufer',piuchen:'piuchenr',basilisco:'basiliscor',camahueto:'camahuetor',roca:'rocar',copihue:'copihuer',cangrejo:'cangrejor',caballito:'caballitor',trentren:'trentrenr',kaikai:'kaikair',anchimallen:'anchimallenr',chonchon:'chonchonr',cuero:'cueror',carbunclo:'carbunclor',huallepen:'huallepenr',colocolo:'colocolor',guirivilo:'guirivilor'}; /* personaje: figura. Para volver a la anterior basta quitarlo de aquí (y su regla en colas.js) */
+const TONO_R={colocolo:0xb0a090,huallepen:0xa8a89c,guirivilo:0xb8a090,carbunclo:0xb8a898,trentren:'#b9b9b0',alicanto:0xb89a80,basilisco:0xb08a80,camahueto:0xb8c4b8}; /* láminas claras: se oscurecen para que no se laven con el sol */
 const matReal=(map,normalMap,roughnessMap,fuego)=>{const m=new THREE.MeshStandardMaterial({map,normalMap,roughnessMap,roughness:1,metalness:0,envMapIntensity:.4});m.normalScale.set(1.1,1.1);
   m.userData.antes=s=>{CO.telaGLSL(m,s);
   /* costura: en los costados se funde la pintura del frente con la de la espalda */
@@ -1814,7 +1814,7 @@ function aletear(ch,t,anda,golpe){const w=Math.sin(t*(2.6+anda*7));for(const {b,
 const CRIATURAS={};
 async function cargarCriatura(k){const f=REALES[k]||k,t=n=>new THREE.TextureLoader().loadAsync('v6/fig/'+f+n+'.jpg'),[J,img,no,ru]=await Promise.all([fetch('v6/fig/'+f+'.json').then(r=>r.json()),t(''),REALES[k]&&t('_n'),REALES[k]&&t('_r')]);img.colorSpace=THREE.SRGBColorSpace;img.anisotropy=no?8:4;
   CRIATURAS[k]={mat:no?matReal(img,no,ru):matPint(img,k==='chonchon'?2:false,.3),partes:J.partes.map(q=>({t:q.t,v:q.v,padre:q.padre,g:geoFig({...q,t:q.t2}).scale(J.esc,J.esc,J.esc)}))};
-  const C=CRIATURAS[k];if(TONO_R[k])C.mat.color.set(TONO_R[k]);const p0=C.partes[0].g;CO.prepararTela(k,p0,C.mat);if(CO.esSerpiente(k))C.serp=CO.prepararSerpiente(k,p0);}
+  const C=CRIATURAS[k];if(TONO_R[k])C.mat.color.set(TONO_R[k]);const p0=C.partes[0].g;CO.prepararTela(k,p0,C.mat);if(p0.attributes.tela)for(const q of C.partes)if(!q.g.attributes.tela)q.g.setAttribute('tela',new THREE.BufferAttribute(new Float32Array(q.g.attributes.position.count*4),4)); /* sin esto las patas se separan del cuerpo */if(CO.esSerpiente(k))C.serp=CO.prepararSerpiente(k,p0);}
 /* ===== ayudantes.js ===== */
 /* =========================================================
    SÚBDITOS DE LAS SENDAS. Tierra: guardián de roca (cerca) y espíritu del copihue (lejos). Mar: cangrejo guerrero (cerca) y caballito de mar (lejos).
@@ -1843,7 +1843,7 @@ const tandas={tanda,cuadroDe,claves:Object.keys(SUBDITOS),
 /* ===== cierra.js ===== */
 const abre=n=>fetch('v6/'+n+'.json').then(r=>{if(!r.ok)throw new Error('No se pudo cargar '+n);return r.json();}).then(j=>new Promise((res,rej)=>loader.parse(Uint8Array.from(atob(j.glb),c=>c.charCodeAt(0)).buffer,'',g=>{MODELS[n]=g;if(n==='Knight')for(const a of g.animations)CLIPS[a.name]=a;res();},rej)));
 await Promise.all(['Knight','Vecino'].map(abre));
-await Promise.all([...['camahueto','piuchen','trentren','kaikai','basilisco','cuero','chonchon'].map(cargarCriatura),...['roca','copihue','cangrejo','caballito',...Object.keys(PINTADOS)].map(k=>cargarFigura(k,{fuego:FUEGO[k]}))]);for(const k in PINTADOS)PINTADOS[k].model=k;Object.assign(HEROES,PINTADOS);
+await Promise.all([...['camahueto','piuchen','trentren','kaikai','basilisco','cuero','chonchon','carbunclo','huallepen','colocolo','guirivilo'].map(cargarCriatura),...['roca','copihue','cangrejo','caballito',...Object.keys(PINTADOS)].map(k=>cargarFigura(k,{fuego:FUEGO[k]}))]);for(const k in PINTADOS)PINTADOS[k].model=k;Object.assign(HEROES,PINTADOS);
 for(const k in FIGURAS){pisar(k,'Idle');pisar(k,'Running_A',.25);pisar(k,(PINTADOS[k]||SUBDITOS[k]).at);}
 const ESFERA=new THREE.SphereGeometry(1,12,8);
 /* un personaje de este juego: g es lo que se pone en la escena */
@@ -1851,7 +1851,7 @@ function crear(k,{alta=false}={}){const def=alta?{...HEROES[k],cal:.85}:HEROES[k
   const cab=ch.root.getObjectByName('cabeza');if(cab)cab.scale.multiplyScalar(.9);
   if(def.luz){const [y,r,c]=def.luz,m=new THREE.Mesh(ESFERA,new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(1.8)}));m.scale.setScalar(r);m.position.y=y;ch.luz=m;ch.root.getObjectByName('handslotr').add(m);}
   if(def.fusil){const m=ch.fus=ch.root.getObjectByName('handslotr').children[0];ch.root.add(m);m.scale.set(1.45,1,1.6);ch.antes=[];}
-  ch.arma=def.alza&&ch.root.getObjectByName('handslotr').children;return ch;}
+  ch.arma=def.alza&&ch.root.getObjectByName('handslotr').children;if(ch.arma&&!ch.arma.length)ch.arma=null;return ch;}
 /* las armas largas van en alto, con la punta hacia arriba y adelante; al atacar vuelven a seguir la mano */
 const qA=new THREE.Quaternion(),qB=new THREE.Quaternion(),qE=new THREE.Euler();
 function alzar(ch,dt,anda){const q=0;ch.alza=ch.alza===undefined||!dt?1-q:ch.alza+((1-q)-ch.alza)*Math.min(1,dt*20);const s=ch.arma[0].parent;s.updateWorldMatrix(true,false);s.getWorldQuaternion(qA).invert();ch.g.getWorldQuaternion(qB);qA.multiply(qB).multiply(qB.setFromEuler(qE.set(-ch.def.alza+anda*.3,0,.22)));

@@ -88,7 +88,7 @@ const REGLAS = {
   janequeo: suma(falda(1.32, 0.56), capa), huillac: suma(falda(1.35, 0.25), capa), candelaria: falda(1.35, 0.33), ananuca: suma(falda(1.3, 0.25), pelo(1.9, 1.35, 0.17)), pincoya: suma(falda(1.3, 0.25), pelo(1.9, 1.25, 0.17, 1.2)),
   lautaro: capa, caupolican: capa, rodriguez: capa,
   alicanto: (x, y, z) => { const w = su(-0.3, -0.75, z) * su(1.05, 0.75, y); return [0.13 * w, 0.09 * w, 0.05 * w, 0.2 * w]; },
-  colocolo: (x, y, z) => { const w = su(0.34, 0.78, x) * su(0.7, 0.5, y) * su(0, -0.14, z); return [0.13 * w, 0.17 * w, 0.1 * w, 0.34 * w]; },
+  guirivilo: (x, y, z) => { const w = su(-0.85, -2.9, z); return [0.42 * w, 0.1 * w, 0, 0.7 * w]; }, anchimallen: suma(falda(1.05, 0.2)),
   millalobo: (x, y, z) => { const w = su(-0.12, -0.8, z) * su(0.75, 0.45, y); return [0.2 * w, 0.24 * w, 0.06 * w, 0.42 * w]; },
   caballito: (x, y, z) => { const w = su(0.9, 0.15, y) * su(0.4, 0.2, Math.abs(x)); return [0.2 * w, 0, 0.1 * w, 0]; },
   cuero: (x, y, z) => { const ala = su(0.35, 1.9, Math.abs(x)), co = su(-1.1, -2.9, z); return [0.5 * co, 0.34 * ala + 0.12 * co, 0, 0.9 * co]; },

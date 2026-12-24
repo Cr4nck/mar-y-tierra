@@ -103,11 +103,13 @@ function modelo(k, arg, sombra = true, alta = false) {
 function subdito(eq, tira) { const g = new T.Object3D(); g.sub = eq ? (tira ? 'caballito' : 'cangrejo') : tira ? 'copihue' : 'roca'; return g; }
 const mez = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t)), suave = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 /* t: reloj propio; anda 0..1; golpe 1 -> 0 mientras ataca */
+const CUATRO = new Set(['camahueto', 'huallepen', 'carbunclo', 'colocolo', 'guirivilo']); /* andan en cuatro patas */
 function animar(g, t, anda, golpe) {
   if (g.ch) return LI.mover(g.ch, t, anda, golpe); if (g.sub) return LI.tandas.pon(g.sub, g, t, anda, golpe);
-  CO.moverTela(LI.CRIATURAS[g.clase]?.mat || g, t, anda, golpe, anda); const se = g.serp, f = t * 9.5, s = Math.sin(f), c = Math.cos(f), re = Math.sin(t * 2.2), p = 1 - golpe, at = golpe > 0, al = suave(p / 0.2), ba = suave((p - 0.2) / 0.12), vu = suave((p - 0.48) / 0.48), cuatro = g.clase === 'camahueto' || g.clase === 'huallepen', ave = g.clase === 'alicanto' || g.clase === 'piuchen' || g.clase === 'chonchon', nada = g.clase === 'pincoya' || g.clase === 'millalobo', hu = !!g.partes.cabeza;
+  CO.moverTela(LI.CRIATURAS[g.clase]?.mat || g, t, anda, golpe, anda); const se = g.serp, f = t * 9.5, s = Math.sin(f), c = Math.cos(f), re = Math.sin(t * 2.2), p = 1 - golpe, at = golpe > 0, al = suave(p / 0.2), ba = suave((p - 0.2) / 0.12), vu = suave((p - 0.48) / 0.48), cuatro = CUATRO.has(g.clase), ave = g.clase === 'alicanto' || g.clase === 'piuchen' || g.clase === 'chonchon', nada = g.clase === 'pincoya' || g.clase === 'millalobo', hu = !!g.partes.cabeza;
   const gz = at ? al * (1 - ba) : 0, em = at ? ba * (1 - vu) : 0; /* gz: tomar impulso; em: descargar */
   g.dentro.position.y = ave ? 0.12 + re * 0.1 : nada ? 0.06 + re * 0.05 : Math.abs(c) * 0.055 * anda; g.dentro.rotation.x = cuatro ? (at ? -gz * 0.42 + em * 0.5 : s * 0.05 * anda) : (em * 0.45 - gz * 0.4) * (hu ? 0 : 1); /* las criaturas sin brazos se echan atrás y embisten con todo el cuerpo */ if (!hu) { g.dentro.position.z = em * (cuatro ? 0.85 : 0.55) - gz * 0.3; g.dentro.position.y += gz * 0.18; }
+  if (g.clase === 'guirivilo') g.dentro.rotation.y = at ? -0.5 * al + (TAU + 0.5) * suave((p - 0.18) / 0.5) : 0; /* coletazo: gira entero y barre con la cola */
   if (se) { CO.moverSerpiente(se, t, anda, golpe, g.rotation.y); g.dentro.rotation.x = 0; g.dentro.position.set(0, g.clase === 'piuchen' ? 0.05 : 0, em * 0.35 - gz * 0.15); }
   for (const o of g.lista) switch (o.tipo) {
     case 'cuerpo': if (se) break; o.position.y = o.y0 + (cuatro ? 0 : re * 0.008 * (1 - anda)); if (cuatro) break; o.rotation.set((ave ? 0.12 : 0.02) + anda * (ave ? 0.3 : 0.16) + em * 0.28 - gz * 0.12 + re * 0.012, (hu ? -s : s) * 0.12 * anda - gz * 0.5 + em * 0.45, hu ? c * 0.025 * anda : 0); break;
