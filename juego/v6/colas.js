@@ -85,7 +85,7 @@ const suma = (...f) => (x, y, z) => f.map(q => q(x, y, z)).reduce((a, b) => a.ma
 /* poncho, manto o capa que flamea (figuras realistas) */
 const capa = (x, y, z) => { const w = su(-0.24, -0.3, z) * su(1.7, 0.85, y); return [0.07 * w, 0.02 * w, 0.26 * w, 0.1 * w]; };
 const REGLAS = {
-  janequeo: suma(falda(1.32, 0.56), capa), huillac: suma(falda(1.35, 0.25), capa), candelaria: falda(1.35, 0.33), ananuca: suma(falda(1.12, 0.34), pelo(1.9, 1.0, 0.14)), pincoya: suma(falda(1.12, 0.32), pelo(1.95, 0.9, 0.12, 1.3)),
+  janequeo: suma(falda(1.32, 0.56), capa), huillac: suma(falda(1.35, 0.25), capa), candelaria: falda(1.35, 0.33), ananuca: suma(falda(1.3, 0.25), pelo(1.9, 1.35, 0.17)), pincoya: suma(falda(1.3, 0.25), pelo(1.9, 1.25, 0.17, 1.2)),
   lautaro: capa, caupolican: capa, rodriguez: capa,
   alicanto: (x, y, z) => { const w = su(-0.3, -0.75, z) * su(1.05, 0.75, y); return [0.13 * w, 0.09 * w, 0.05 * w, 0.2 * w]; },
   colocolo: (x, y, z) => { const w = su(0.34, 0.78, x) * su(0.7, 0.5, y) * su(0, -0.14, z); return [0.13 * w, 0.17 * w, 0.1 * w, 0.34 * w]; },

@@ -93,6 +93,9 @@ Adolescentes y mayores (quien dirige el juego, 24-12-2026). Tono y aspecto serio
 - En `v6/liso.js`: `REALES` dice qué personaje usa una figura realista y `matReal` es su material (luz real en vez de tono de dibujo). Quitar a `lautaro` de `REALES` vuelve al anterior; `fig/lautaro.*` se conserva. El poncho flamea con su regla en `REGLAS` (colas.js).
 - `mueve`, `by` e `ini`/`tra` en las partes: correr una pieza, evitar la tela de encima y desde dónde se funde el costado.
 - quien dirige el juego aprobó pasar a todos. Hechos: Lautaro, Caupolicán, Janequeo, Rodríguez, Candelaria y Huillac (`REALES`). Láminas `referencias/*-real.jpg`.
+- Los 8 míticos: Pincoya, Añañuca, Millalobo, Alicanto y Cherufe con `figuras_r.py`; Camahueto, Piuchén y Basilisco con `horno/criaturas_r.py` (sirve `cuatro()` para animales en cuatro patas). Las serpientes conservan el rollo y el cuello de `SERP` en colas.js.
+- Orden de horneado: `imagen.py` o `criaturas_r.py`, después `mapas.py` (una vez) y al final `reduce.py v6/fig 1080 <figura>` (baja peso y memoria para el celular).
+- `TONO_R` oscurece las láminas claras para que el sol del mapa no las lave.
 - En `PINTADOS`, `arma` agranda el arma. La geometría del arma lleva el atributo `tela` en cero: si falta, el arma se despega de la mano al atacar.
 - Con pelo que cae al lado de la cara, la cabeza va sin `lado` (`lado=None`): si no, aparece otra cara de perfil en la mejilla.
 

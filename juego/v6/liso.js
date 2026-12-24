@@ -1740,11 +1740,11 @@ PRENDAS.bigotes=K=>{for(const s of [-1,1])for(let i=0;i<3;i++)K.pon(tubo([[s*.05
 
 const HM={ojos:0x3c2214,piel:0xc4835a};
 /* pintados: salen de las láminas de quien dirige el juego */
-const PINTADOS={lautaro:{h:2.05,at:'1H_Melee_Attack_Stab',alza:-.1,sep:.16},alicanto:{h:1.95,at:'Spellcast_Shoot',sep:.2},
+const PINTADOS={lautaro:{h:2.05,at:'1H_Melee_Attack_Stab',alza:-.1,sep:.16},alicanto:{h:2.05,at:'Spellcast_Shoot',sep:.2},
   caupolican:{h:2.26,arma:1.2,at:'1H_Melee_Attack_Chop',alza:-.25,sep:.2},janequeo:{h:1.94,at:'1H_Melee_Attack_Stab',alza:-.1,sep:.18},rodriguez:{h:2.02,at:'1H_Melee_Attack_Slice_Diagonal',sep:.12},huillac:{h:1.96,at:'Spellcast_Shoot',alza:-.12,sep:.18},
-  candelaria:{h:2.0,at:'Spellcast_Shoot',fusil:1,sep:.14},ananuca:{h:1.94,at:'Spellcast_Shoot',alza:-.12,sep:.18},pincoya:{h:1.98,at:'Spellcast_Shoot',sep:.2},millalobo:{h:2.0,at:'1H_Melee_Attack_Stab',alza:-.1,sep:.2,nada:1}},FUEGO={roca:1,copihue:1,cherufe:1,anchimallen:2};
+  candelaria:{h:2.0,at:'Spellcast_Shoot',fusil:1,sep:.14},ananuca:{h:1.98,arma:1.9,at:'Spellcast_Shoot',alza:-.12,sep:.18},pincoya:{h:2.0,at:'Spellcast_Shoot',alza:-.12,sep:.2},millalobo:{h:2.0,at:'1H_Melee_Attack_Stab',alza:-.1,sep:.2,nada:2}},FUEGO={roca:1,copihue:1,cherufe:1,anchimallen:2};
 /* criaturas de la selva con cuerpo de persona */
-Object.assign(PINTADOS,{carbunclo:{h:1.62,at:'Use_Item',sep:.3},colocolo:{h:1.66,at:'1H_Melee_Attack_Stab',sep:.16},anchimallen:{h:1.7,at:'Spellcast_Shoot',sep:.12,flota:1,alza:-.12},cherufe:{h:2.1,at:'1H_Melee_Attack_Chop',sep:.2}});
+Object.assign(PINTADOS,{carbunclo:{h:1.62,at:'Use_Item',sep:.3},colocolo:{h:1.66,at:'1H_Melee_Attack_Stab',sep:.16},anchimallen:{h:1.7,at:'Spellcast_Shoot',sep:.12,flota:1,alza:-.12},cherufe:{h:2.35,at:'1H_Melee_Attack_Chop',sep:.2}});
 const HEROES={
   lautaro:fichaL({h:1.9,weapon:'lanza_toki',alza:-0.12,at:'1H_Melee_Attack_Stab'},{cuerpo:{edad:'adulto',ancho:1.14,mujer:0},cara:caraL(HM.piel,HM.ojos,3,2,1,3,0),pelo:{estilo:'melena',color:0x2a2628,largo:0},gorro:{gorro:'trarilonko_ancho',ancho:1.06},
     ropa:[['piel',{brazo:2}],['camisa',{c:0xb23a2a,c2:0xf0e2c4,manga:'nada',escote:1}],['pantalon',{c:0x4a3a34,c2:0x4a3a34,largo:'metido'}],['pretina',{c:0x4a3a34}],['calzado',{c:0x7e5838,c2:0xc8a06a,tipo:'bota'}],['coleto',{c:0x7c4a2c,c2:0xe0b45a}],['faja',{c:0xb3262f,c2:0xf6f0e0}],['piel_hombros',{c:0xc89a62,c2:0x9a6c40}],['brazalete',{c:0x7c4a2c,c2:0xe0b45a}]]}),
@@ -1777,13 +1777,14 @@ const matPint=(map,fuego,brillo=1)=>{const m=new THREE.MeshToonMaterial({map,gra
   float bo=pow(1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),3.);outgoingLight+=(diffuseColor.rgb*.7+vec3(.1,.08,.05))*bo*${brillo.toFixed(2)};outgoingLight*=${fuego===2?".66":".78"};outgoingLight=max(mix(vec3(dot(outgoingLight,vec3(.3,.59,.11))),outgoingLight,1.16),0.);
   #include <opaque_fragment>`);};m.onBeforeCompile=m.userData.antes;m.customProgramCacheKey=()=>'pint'+(fuego||0)+brillo+(m.userData.uTela?'t':'');return m;};
 /* figuras realistas: la luz del juego sí las modela, con relieve y brillo propios (horno/mapas.py) */
-const REALES={lautaro:'lautaror',caupolican:'caupolicanr',janequeo:'janequeor',rodriguez:'rodriguezr',candelaria:'candelariar',huillac:'huillacr'}; /* personaje: figura. Para volver a la anterior basta quitarlo de aquí (y su regla en colas.js) */
-const matReal=(map,normalMap,roughnessMap)=>{const m=new THREE.MeshStandardMaterial({map,normalMap,roughnessMap,roughness:1,metalness:0,envMapIntensity:.9});m.normalScale.set(1.1,1.1);
+const REALES={lautaro:'lautaror',caupolican:'caupolicanr',janequeo:'janequeor',rodriguez:'rodriguezr',candelaria:'candelariar',huillac:'huillacr',pincoya:'pincoyar',ananuca:'ananucar',millalobo:'millalobor',alicanto:'alicantor',cherufe:'cherufer',piuchen:'piuchenr',basilisco:'basiliscor',camahueto:'camahuetor'}; /* personaje: figura. Para volver a la anterior basta quitarlo de aquí (y su regla en colas.js) */
+const TONO_R={alicanto:0xb89a80,basilisco:0xb08a80,camahueto:0xb8c4b8}; /* láminas claras: se oscurecen para que no se laven con el sol */
+const matReal=(map,normalMap,roughnessMap,fuego)=>{const m=new THREE.MeshStandardMaterial({map,normalMap,roughnessMap,roughness:1,metalness:0,envMapIntensity:.4});m.normalScale.set(1.1,1.1);
   m.userData.antes=s=>{CO.telaGLSL(m,s);
   /* costura: en los costados se funde la pintura del frente con la de la espalda */
   s.vertexShader='attribute vec2 uvB;attribute float mezB;varying vec3 vCos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCos=vec3(uvB,mezB);');
-  s.fragmentShader='varying vec3 vCos;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(vCos.z>.004)diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vCos.xy).rgb,vCos.z);').replace('#include <opaque_fragment>',`float bo=pow(1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),3.5);outgoingLight+=(diffuseColor.rgb*.8+vec3(.03,.026,.02))*bo*.45;outgoingLight=max(outgoingLight,diffuseColor.rgb*.85);
-  #include <opaque_fragment>`);};m.onBeforeCompile=m.userData.antes;m.customProgramCacheKey=()=>'real'+(m.userData.uTela?'t':'');return m;};
+  s.fragmentShader='varying vec3 vCos;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.58,1.,roughnessFactor);').replace('#include <map_fragment>','#include <map_fragment>\nif(vCos.z>.004)diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vCos.xy).rgb,vCos.z);').replace('#include <opaque_fragment>',`float bo=pow(1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),3.5);outgoingLight+=(diffuseColor.rgb*.8+vec3(.03,.026,.02))*bo*.45;outgoingLight=max(outgoingLight,diffuseColor.rgb*.85);${fuego?'{float la=smoothstep(.22,.6,diffuseColor.r-diffuseColor.b)*smoothstep(.3,.7,diffuseColor.r);outgoingLight=mix(outgoingLight,diffuseColor.rgb*2.4,la);}':''}
+  #include <opaque_fragment>`);};m.onBeforeCompile=m.userData.antes;m.customProgramCacheKey=()=>'real'+(m.userData.uTela?'t':'')+(fuego?'f':'');return m;};
 const ORDEN_H=['hips','spine','chest','head','upperarmr','lowerarmr','wristr','handr','upperarml','lowerarml','wristl','handl','upperlegr','lowerlegr','footr','upperlegl','lowerlegl','footl'];
 async function cargarFigura(k,{fuego}={}){
   const f=REALES[k]||k,[J,img]=await Promise.all([fetch('v6/fig/'+f+'.json').then(r=>r.json()),new THREE.TextureLoader().loadAsync('v6/fig/'+f+'.jpg')]);img.colorSpace=THREE.SRGBColorSpace;img.anisotropy=4;
@@ -1793,7 +1794,7 @@ async function cargarFigura(k,{fuego}={}){
   for(const n of ['alal','alar'])if(J.joint[n]){const b=new THREE.Bone(),c=root.getObjectByName('chest');b.name=n;c.add(b);b.position.copy(c.worldToLocal(v.set(...J.joint[n])));b.quaternion.copy(c.getWorldQuaternion(new THREE.Quaternion()).invert());b.updateMatrixWorld(true);}
   const g=geoFig(J.cuerpo);g.setAttribute('skinIndex',new THREE.BufferAttribute(b64(J.cuerpo.wi,Uint8Array),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(b64(J.cuerpo.ww,Uint8Array),4,true));
   MODELS[k]={scene:root};SUELO[k]=0;if(!DETALLADOS.includes(k))DETALLADOS.push(k);ACC[k]=[];
-  let mat;if(REALES[k]){g.setAttribute('uvB',new THREE.BufferAttribute(b64(J.cuerpo.t1,Uint16Array),2,true));g.setAttribute('mezB',new THREE.BufferAttribute(b64(J.cuerpo.mz,Uint8Array),1,true));const [n,r]=await Promise.all(['_n','_r'].map(q=>new THREE.TextureLoader().loadAsync('v6/fig/'+f+q+'.jpg')));n.anisotropy=r.anisotropy=img.anisotropy=8;mat=matReal(img,n,r);}else mat=matPint(img,fuego);CO.prepararTela(k,g,mat);
+  let mat;if(REALES[k]){g.setAttribute('uvB',new THREE.BufferAttribute(b64(J.cuerpo.t1,Uint16Array),2,true));g.setAttribute('mezB',new THREE.BufferAttribute(b64(J.cuerpo.mz,Uint8Array),1,true));const [n,r]=await Promise.all(['_n','_r'].map(q=>new THREE.TextureLoader().loadAsync('v6/fig/'+f+q+'.jpg')));n.anisotropy=r.anisotropy=img.anisotropy=8;mat=matReal(img,n,r,fuego);if(TONO_R[k])mat.color.set(TONO_R[k]);}else mat=matPint(img,fuego);CO.prepararTela(k,g,mat);
   const arma=J.arma&&geoFig(J.arma);if(arma)arma.setAttribute('tela',new THREE.BufferAttribute(new Float32Array(arma.attributes.position.count*4),4)); /* el arma no ondula como la ropa */
   return FIGURAS[k]={J,g,mat,root,arma};}
 /* pisar firme: las animaciones comunes dan saltos muy altos para estas piernas. Se mide el punto más bajo del cuerpo en cada momento y se baja la cadera; queda solo una parte del rebote. */
@@ -1811,9 +1812,9 @@ function aletear(ch,t,anda,golpe){const w=Math.sin(t*(2.6+anda*7));for(const {b,
 
 /* criaturas y serpientes (horno/criaturas.py): piezas sueltas que se mueven como las demás criaturas del juego */
 const CRIATURAS={};
-async function cargarCriatura(k){const [J,img]=await Promise.all([fetch('v6/fig/'+k+'.json').then(r=>r.json()),new THREE.TextureLoader().loadAsync('v6/fig/'+k+'.jpg')]);img.colorSpace=THREE.SRGBColorSpace;img.anisotropy=4;
-  CRIATURAS[k]={mat:matPint(img,k==='chonchon'?2:false,.3),partes:J.partes.map(q=>({t:q.t,v:q.v,padre:q.padre,g:geoFig({...q,t:q.t2}).scale(J.esc,J.esc,J.esc)}))};
-  const C=CRIATURAS[k],p0=C.partes[0].g;CO.prepararTela(k,p0,C.mat);if(CO.esSerpiente(k))C.serp=CO.prepararSerpiente(k,p0);}
+async function cargarCriatura(k){const f=REALES[k]||k,t=n=>new THREE.TextureLoader().loadAsync('v6/fig/'+f+n+'.jpg'),[J,img,no,ru]=await Promise.all([fetch('v6/fig/'+f+'.json').then(r=>r.json()),t(''),REALES[k]&&t('_n'),REALES[k]&&t('_r')]);img.colorSpace=THREE.SRGBColorSpace;img.anisotropy=no?8:4;
+  CRIATURAS[k]={mat:no?matReal(img,no,ru):matPint(img,k==='chonchon'?2:false,.3),partes:J.partes.map(q=>({t:q.t,v:q.v,padre:q.padre,g:geoFig({...q,t:q.t2}).scale(J.esc,J.esc,J.esc)}))};
+  const C=CRIATURAS[k];if(TONO_R[k])C.mat.color.set(TONO_R[k]);const p0=C.partes[0].g;CO.prepararTela(k,p0,C.mat);if(CO.esSerpiente(k))C.serp=CO.prepararSerpiente(k,p0);}
 /* ===== ayudantes.js ===== */
 /* =========================================================
    SÚBDITOS DE LAS SENDAS. Tierra: guardián de roca (cerca) y espíritu del copihue (lejos). Mar: cangrejo guerrero (cerca) y caballito de mar (lejos).
@@ -1919,7 +1920,7 @@ function mover(ch,t,anda,golpe){CO.moverTela(FIGURAS[ch.def.model]?.mat||ch,t,an
   if(golpe>(ch.g0||0)+.3){const F=FORMA[ch.def.model]||['zarpazo'],h=ch.modo;ch.modo=null;ch.nG=(ch.nG||0)+1;ch.forma=GOLPES['h_'+h]||GOLPES[F[ch.nG%F.length]];ch.fzG=h?1.15:1;ch.vuelta=h==='giro';ch.sG=h?.06:0;}
   ch.g0=golpe;if(ch.forma){ch.sG+=dt;if(ch.sG>=FIN_GOLPE)ch.forma=null;}
   if(ch.antes)for(const [b,q] of ch.antes.reverse())b.quaternion.copy(q);ch.antes=[];ch.root.position.set(0,0,0);ch.root.rotation.set(0,0,0);
-  ch.update(dt);if(ch.def.flota){ch.root.position.y=.2+.07*Math.sin(t*2.4);ch.root.rotation.x=.22*anda;}if(ch.def.nada){ch.root.position.y=-.16+.035*Math.sin(t*(2.4+anda*4));ch.root.rotation.set(.16*anda,Math.sin(t*(2+anda*5))*(.04+.1*anda),0);}
+  ch.update(dt);if(ch.def.flota){ch.root.position.y=.2+.07*Math.sin(t*2.4);ch.root.rotation.x=.22*anda;}if(ch.def.nada){ch.root.position.y=(ch.def.nada===2?0:-.16)+.035*Math.sin(t*(2.4+anda*4));ch.root.rotation.set(.16*anda,Math.sin(t*(2+anda*5))*(.04+.1*anda),0);}
   if(ch.arma)alzar(ch,dt,anda);if(ch.forma){if(ch.vuelta)ch.root.rotation.y+=6.2832*suav((ch.sG-.08)/.38);golpear(ch,ch.forma,ch.sG,ch.def.nada||ch.def.flota?0:1-clamp(anda*1.4,0,1),ch.fzG);}
   if(ch.fus)fusil(ch,dt,t,anda);if(ch.alas?.length)aletear(ch,t,anda,ch.forma?suav(ch.sG/.1)*(1-suav((ch.sG-.3)/.25)):0);}
 return {CRIATURAS,GRAD_LISO,Char,crear,mover,HISTORICOS,MITOS,HEROES,AYUDANTES:typeof AYUDANTES==='undefined'?{}:AYUDANTES,tandas:typeof tandas==='undefined'?null:tandas,MODELS};
