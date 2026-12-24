@@ -13,8 +13,7 @@ if (cerrado(G.elegido)) G.elegido = 'lautaro';
 const guardar = () => { try { localStorage.setItem('tierraymar', JSON.stringify(G)); } catch { } };
 
 /* ---------- Escena ---------- */
-const lienzo = $('escena'), R = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' }); const PR = { baja: 1, media: 1.4, alta: 1.75 }, prDe = () => Math.min(window.devicePixelRatio || 1, PR[G.calidad]); let pr = prDe();
-R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.16; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+const lienzo = $('escena'), crearR = c => { const q = new T.WebGLRenderer({ canvas: c, antialias: true, powerPreference: 'high-performance' }); q.toneMapping = T.ACESFilmicToneMapping; q.toneMappingExposure = 1.16; q.shadowMap.enabled = true; q.shadowMap.type = T.PCFSoftShadowMap; return q; }; let R = crearR(lienzo); const PR = { baja: 1, media: 1.4, alta: 1.75 }, prDe = () => Math.min(window.devicePixelRatio || 1, PR[G.calidad]); let pr = prDe();
 const LI = await window.crearLiso(T, { ...extra, renderer: R, scene: new T.Scene(), camera: new T.PerspectiveCamera(), LOW: matchMedia('(pointer:coarse)').matches }), TEX = await window.cargarTexturas(T), M = window.crearModelos(T, LI, CO, window.crearNatural(T, TEX));
 /* luz de atardecer: sol cálido con sombras, cielo azulado y contraluz */
 const SOL = new T.Vector3(-9, 14, 5.5); function luces(s, sombra, lado = 15) { const mapa = lado > 10; s.add(mapa ? new T.HemisphereLight(0xc4d6ea, 0x6b5f48, 1.45) : new T.HemisphereLight(0xcfe4ff, 0x7a7a4c, 1.35)); const d = new T.DirectionalLight(mapa ? 0xffe2ba : 0xffdca8, mapa ? 4.1 : 3.5); d.position.copy(SOL); s.add(d, d.target); if (sombra) { d.castShadow = true; d.shadow.mapSize.set(1024, 1024); Object.assign(d.shadow.camera, { left: -lado, right: lado, top: lado, bottom: -lado, near: 1, far: 60 }); d.shadow.bias = -0.0008; d.shadow.normalBias = 0.03; } const c = new T.DirectionalLight(0x8fc4ff, 1.1); c.position.set(7, 5, -9); s.add(c); s.sol = d; return s; }
@@ -22,8 +21,8 @@ const cam = new T.PerspectiveCamera(38, 1, 0.5, 420), sc = luces(new T.Scene(), 
 const cielo = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, '#2f6fb0'); q.addColorStop(0.35, '#7fb0d0'); q.addColorStop(0.62, '#f7d49a'); q.addColorStop(1, '#f2c890'); g.fillStyle = q; g.fillRect(0, 0, 4, 256); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
 const cieloMapa = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, '#3f7fbd'); q.addColorStop(0.17, '#9cc0d2'); q.addColorStop(0.31, '#f6d6a2'); q.addColorStop(1, '#e8c794'); g.fillStyle = q; g.fillRect(0, 0, 4, 256); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
 /* el cielo se refleja en el agua y en los metales */
-const reflejo = (() => { const e = new T.Scene(), c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 256); for (const [k, v] of [[0, '#2c6db8'], [0.3, '#6fb4e0'], [0.46, '#ffe0a6'], [0.52, '#ffd08a'], [0.56, '#4f7a4a'], [1, '#26402c']]) q.addColorStop(k, v); g.fillStyle = q; g.fillRect(0, 0, 512, 256); const r = D.azar(4); g.filter = 'blur(5px)'; for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(255,250,238,${0.25 + r() * 0.4})`; g.beginPath(); g.ellipse(r() * 512, 34 + r() * 74, 20 + r() * 46, 4 + r() * 9, 0, 0, 7); g.fill(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; e.add(new T.Mesh(new T.SphereGeometry(50, 32, 16), new T.MeshBasicMaterial({ map: t, side: T.BackSide }))); const sol = new T.Mesh(new T.SphereGeometry(5, 12, 8), new T.MeshBasicMaterial({ color: new T.Color('#ffe2a8').multiplyScalar(14) })); sol.position.copy(SOL).normalize().multiplyScalar(42); e.add(sol); const p = new T.PMREMGenerator(R), x = p.fromScene(e, 0.01).texture; p.dispose(); return x; })();
-for (const s of [sc, scM]) { s.environment = reflejo; s.environmentIntensity = 0.55; }
+const reflejar = (() => { const e = new T.Scene(), c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 256); for (const [k, v] of [[0, '#2c6db8'], [0.3, '#6fb4e0'], [0.46, '#ffe0a6'], [0.52, '#ffd08a'], [0.56, '#4f7a4a'], [1, '#26402c']]) q.addColorStop(k, v); g.fillStyle = q; g.fillRect(0, 0, 512, 256); const r = D.azar(4); g.filter = 'blur(5px)'; for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(255,250,238,${0.25 + r() * 0.4})`; g.beginPath(); g.ellipse(r() * 512, 34 + r() * 74, 20 + r() * 46, 4 + r() * 9, 0, 0, 7); g.fill(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; e.add(new T.Mesh(new T.SphereGeometry(50, 32, 16), new T.MeshBasicMaterial({ map: t, side: T.BackSide }))); const sol = new T.Mesh(new T.SphereGeometry(5, 12, 8), new T.MeshBasicMaterial({ color: new T.Color('#ffe2a8').multiplyScalar(14) })); sol.position.copy(SOL).normalize().multiplyScalar(42); e.add(sol); return () => { const p = new T.PMREMGenerator(R), x = p.fromScene(e, 0.01).texture; p.dispose(); return x; }; })();
+const ponerReflejo = () => { const x = reflejar(); for (const s of [sc, scM]) { s.environment = x; s.environmentIntensity = 0.55; } }; ponerReflejo();
 const agua = new T.Color('#256f96'), nieblaMapa = new T.Fog('#e3cba2', 26, 125); scM.background = cielo; scM.fog = new T.Fog('#edcf9f', 22, 210);
 const bosque = M.naturaleza(), pint = M.suelo(), tx = new T.CanvasTexture(pint.c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4;
 const piso = new T.Mesh(new T.PlaneGeometry(pint.W, pint.W, 60, 60), M.matSuelo(tx)); piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; sc.add(piso);
@@ -44,6 +43,8 @@ const co0 = new T.Color('#fff'), RET = {}; {
   for (const k of CL) { const col = new T.Color(CAMPEONES[k].color), css = q => '#' + col.clone().multiplyScalar(q).getHexString(); L.forEach(l => l.color.copy(col).lerp(co0, 0.25));
     const q = g.createRadialGradient(110, 90, 8, 110, 110, 150); q.addColorStop(0, css(1.5)); q.addColorStop(0.45, css(0.6)); q.addColorStop(1, css(0.12)); g.fillStyle = q; g.fillRect(0, 0, 220, 220); g.fillStyle = '#ffffff14'; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; g.beginPath(); g.moveTo(110, 95); g.arc(110, 95, 220, a, a + 0.2); g.fill(); }
     const t = new T.CanvasTexture(f); t.colorSpace = T.SRGBColorSpace; s.background = t; const m = M.modelo(k, 0, false, true); M.animar(m, 0, 0, 0); let [y, d, r, z] = E[k] || [1.84, 1.75, 0.35, 0]; if (m.ch && !m.ch.pintado) [y, d, r, z] = [1.45, 2.05, r, 0]; m.rotation.y = r; s.add(m); let X = Math.sin(r) * z, Z = Math.cos(r) * z; const cb = m.ch?.pintado && m.ch.root.getObjectByName('head'); if (cb) { m.updateMatrixWorld(true); const h = cb.getWorldPosition(new T.Vector3()); X = h.x; Z = h.z; y = h.y + ({ candelaria: 0.2, huillac: 0.16, millalobo: 0.16 }[k] || 0.1); d = { lautaro: 1.4, candelaria: 1.85, alicanto: 2.1, millalobo: 1.9 }[k] || 1.6; } c.position.set(X, y + 0.12, d + Z); c.lookAt(X, y, Z); R.render(s, c); RET[k] = lienzo.toDataURL('image/jpeg', 0.88); s.remove(m); m.ch?.dispose(); t.dispose(); } }
+
+LI.soltarLaminas(); /* los retratos ya están: no se guardan los 16 personajes en la memoria gráfica */
 
 /* ---------- Efectos ---------- */
 const NP = 300, chispas = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshBasicMaterial(), NP), CH = Array.from({ length: NP }, () => ({ v: 0 })); chispas.frustumCulled = false; sc.add(chispas); let iCh = 0; const mt = new T.Object3D(), co = new T.Color();
@@ -76,7 +77,7 @@ addEventListener('pointerdown', despertar);
 /* ---------- Partida ---------- */
 /* MIO: el equipo de quien juega (0 Tierra, 1 Mar; en línea puede ser cualquiera) */
 let MIO = 0, P = null, yo = null, vis = new Map(), pv = new Map(), zv = new Map(), pausa = false, acum = 0, nums = [], cops = [], camX = 0, camZ = 0, temblor = 0, aviso = 0, colaAvisos = [], primera = false, tFin = 0;
-function empezar() { limpiar(); const k = G.elegido;   P = new window.Partida({ heroes: elencoFinal(), jugador: miPuesto(), equipo: equipoDe(k), dificultad: G.dif, semilla: Date.now() % 1e6 }); entrarPartida(); }
+function empezar() { limpiar(); LI.soltarLaminas(); const k = G.elegido;   P = new window.Partida({ heroes: elencoFinal(), jugador: miPuesto(), equipo: equipoDe(k), dificultad: G.dif, semilla: Date.now() % 1e6 }); entrarPartida(); }
 const YAW = () => MIO ? -0.785 : 2.356;
 function entrarPartida() { yo = P.jugador; const k = yo.clave; MIO = yo.eq; yo.auto = G.auto; blancoV = null; verAlc = 5; tipA = tipA2 = 0; primera = false; tFin = 0; acum = 0; G.vistas++; guardar();
   cops = P.copihues.map(q => { const m = M.copihue(); m.position.set(q.x, 0, q.z); sc.add(m); return m; });
@@ -389,7 +390,7 @@ $('pasos').innerHTML = [['cuatro', 'Dos equipos de cinco', 'Tú juegas con uno y
 $('pComo').onclick = () => abrir('como'); $('pOpciones').onclick = () => { pintarPausa(); abrir('pausa'); };
 
 /* ---------- Menú ---------- */
-function alMenu() { limpiar(); P = yo = null; MIO = 0; pausa = false; clases.remove('jugando'); clases.add('enmenu'); cx.clearRect(0, 0, W, H); nuevoElenco(); elegir(G.elegido); medir(); }
+function alMenu() { limpiar(); LI.soltarLaminas(); P = yo = null; MIO = 0; pausa = false; clases.remove('jugando'); clases.add('enmenu'); cx.clearRect(0, 0, W, H); nuevoElenco(); elegir(G.elegido); medir(); }
 /* Los cinco del equipo: cada compañero duda un momento con su carta y después aparece en 3D. puestos[i] dice qué puesto va en cada lugar; el 2 es quien juega. */
 const LUG5 = [[-0.8, -1.7], [-0.43, -0.9], [0, 0.8], [0.43, -0.9], [0.8, -1.7]], TAM5 = { chonchon: 0.84, basilisco: 0.68, piuchen: 0.82, camahueto: 0.95, alicanto: 0.95 }; let puestos = [], elenco = [], reloj5 = 60; const fila5 = [0, 1, 2, 3, 4].map(() => ({ g: new T.Group(), k: null, t: 0, m: null })); fila5.forEach(c => scM.add(c.g));
 $('sFila').innerHTML = fila5.map((_, i) => `<div class="comp${i === 2 ? ' yo ya' : ''}"><div class="tar"><i></i></div><b></b><small></small></div>`).join(''); const etiq = [...$('sFila').children];
@@ -502,11 +503,24 @@ let corto = 32, dCam = 7, modo = ''; function camara(dt) {
 }
 /* calidad Alta: lo que brilla derrama luz alrededor. En Baja y Media se dibuja directo, sin ese paso. */
 let comp = null, pidiendo = false;
-async function derrame() { if (comp || pidiendo) return; pidiendo = true; try { const [a, b, c, d] = await Promise.all(['EffectComposer', 'RenderPass', 'UnrealBloomPass', 'OutputPass'].map(n => extra.de('postprocessing/' + n))); const rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: 4 }), k = new a.EffectComposer(R, rt); k.escena = new b.RenderPass(sc, cam); k.addPass(k.escena); k.addPass(new c.UnrealBloomPass(new T.Vector2(W / 2, H / 2), 0.34, 0.5, 1.45)); k.addPass(new d.OutputPass()); k.setPixelRatio(pr); k.setSize(W, H); comp = k; } catch (e) { console.warn(e); } }
-const pintar = s => { if (G.calidad === 'alta' && comp) { comp.escena.scene = s; comp.render(); } else R.render(s, cam); };
+async function derrame() { if (comp || pidiendo) return; pidiendo = true; try { const [a, b, c, d] = await Promise.all(['EffectComposer', 'RenderPass', 'UnrealBloomPass', 'OutputPass'].map(n => extra.de('postprocessing/' + n))); const rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: 4 }), k = new a.EffectComposer(R, rt); k.escena = new b.RenderPass(sc, cam); k.addPass(k.escena); k.addPass(new c.UnrealBloomPass(new T.Vector2(W / 2, H / 2), 0.34, 0.5, 1.45)); { const m = k.passes[1].materialHighPassFilter, f = m.fragmentShader; m.fragmentShader = f.replace(/gl_FragColor\s*=\s*mix\([^;]*;/, x => x + ' if (!(dot(gl_FragColor.rgb, vec3(1.0)) < 1e4)) gl_FragColor = vec4(0.0);'); if (m.fragmentShader === f) console.warn('sin filtro de brillo'); } /* un solo punto sin valor teñiría de negro toda la imagen */ k.addPass(new d.OutputPass()); k.setPixelRatio(pr); k.setSize(W, H); comp = k; } catch (e) { console.warn(e); } }
+const pintar = s => { if (perdida) return; if (G.calidad === 'alta' && comp) { comp.escena.scene = s; comp.render(); } else R.render(s, cam); };
 function calidad() { const c = G.calidad; pr = prDe(); M.NEB.rel.value = c === 'baja' ? 0 : 1; for (const s of [sc, scM]) { const l = s.sol, n = c === 'alta' ? 2048 : 1024; l.castShadow = c !== 'baja' || s === scM; if (l.shadow.mapSize.x !== n) { l.shadow.mapSize.set(n, n); l.shadow.map?.dispose(); l.shadow.map = null; } } if (c === 'alta') derrame(); medir(); }
+/* Si el celular apaga la imagen (se queda sin memoria gráfica), el juego baja la calidad y la vuelve a armar. Si no la devuelve en 1,5 s, se dibuja en un lienzo nuevo. */
+let perdida = 0, lienzos = 0; const avisoImg = si => clases.toggle('sinimagen', si);
+function vigilar(c) {
+  c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (perdida) return; perdida = performance.now(); avisoImg(true); setTimeout(() => { if (perdida) lienzoNuevo(); }, 1500); });
+  c.addEventListener('webglcontextrestored', () => { if (perdida && c === R.domElement) setTimeout(recuperar, 0); });
+}
+function recuperar() { perdida = 0; comp = null; pidiendo = false; G.calidad = 'baja'; sc.sol.castShadow = false; for (const s of [sc, scM]) { s.sol.shadow.map?.dispose(); s.sol.shadow.map = null; } LI.soltarLaminas(); ponerReflejo(); calidad(); pr = Math.min(pr, 0.85); medir(); ant = performance.now(); avisoImg(false); }
+function lienzoNuevo() {
+  if (lienzos++ > 4) return; const viejo = R; let c; try { c = document.createElement('canvas'); c.className = 'escena2'; lienzo.before(c); const q = crearR(c); if (q.getContext().isContextLost()) throw new Error('sin imagen'); R = q; LI.sombrasLivianas(R); vigilar(c); lienzo.style.opacity = 0; if (viejo.domElement !== lienzo) viejo.domElement.remove(); try { viejo.dispose(); } catch { } recuperar(); }
+  catch (e) { console.warn(e); c?.remove(); setTimeout(() => { if (perdida) lienzoNuevo(); }, 2000 * lienzos); }
+}
+vigilar(lienzo);
 let adX = 0, adZ = 0;
 function cuadro(dt) {
+  if (perdida || R.getContext().isContextLost()) { if (!P?.red) return; } /* sola, la partida espera; en línea sigue */
   M.NEB.nebOn.value = P && !P.fin ? 1 : 0;
   if (P) {
     const quieto = pausa && !P.red; if (!quieto && !P.fin) { if (!pausa) leerControles(dt); acum += dt; const p = 1 / 30; let n = 0; while (acum >= p && n++ < 4) { for (const u of P.u) { u.px = u.x; u.pz = u.z; } const vx = yo.x, vz = yo.z; P.paso(p); acum -= p; for (const c of P.campeones) if (Math.hypot(c.x - c.px, c.z - c.pz) > 4) { c.px = c.x; c.pz = c.z; } if (Math.hypot(yo.x - vx, yo.z - vz) > 6) { camX = yo.x; camZ = yo.z; } } if (n > 4) acum = 0; }
@@ -518,6 +532,6 @@ function cuadro(dt) {
   } else if (enPj()) { pasoSelector(dt, performance.now() / 1000); pintar(scM); }
 }
 let ant = 0, lento = 0; function ciclo(ms) { requestAnimationFrame(ciclo); if (JUEGO.detenido) return; const real = (ms - ant) / 1000; ant = ms; cuadro(Math.min(0.1, real)); if (P && !pausa && real < 0.5) { lento = lento * 0.98 + real * 0.02; if (lento > 0.03) { if (comp && G.calidad === 'alta') { G.calidad = 'media'; calidad(); } else if (pr > 0.85) { pr = Math.max(0.85, pr * 0.8); medir(); } else if (sc.sol.castShadow) { sc.sol.castShadow = false; } else if (corto > 14) corto -= 6; lento = 0.016; } } }
-const JUEGO = window.JUEGO = { cuadro, vis, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, detenido: false, pose(anda, golpe, t) { M.animar(modMenu, t, anda, golpe); R.render(scM, cam); }, get P() { return P; }, get sala() { return sala; }, empezar, G, R, calidad, luces: [sc, scM] };
+const JUEGO = window.JUEGO = { cuadro, vis, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, detenido: false, pose(anda, golpe, t) { M.animar(modMenu, t, anda, golpe); R.render(scM, cam); }, get P() { return P; }, get sala() { return sala; }, empezar, G, get R() { return R; }, calidad, luces: [sc, scM] };
 ponerDif(G.dif); pintarPerfil(); clases.remove('cargando'); clases.add('portada'); pintarModos(); $('entrar').onclick = () => { despertar(); ir('modo'); }; alMenu(); calidad(); requestAnimationFrame(ciclo); iniciarRed();
 };

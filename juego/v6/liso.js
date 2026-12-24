@@ -1697,9 +1697,10 @@ function prepararLigero(ch){ch.pares=[];
   ch.finas=ch.som.filter(m=>{if(m.isSkinnedMesh)return false;const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();return m.name==='barba'||g.index&&g.index.count<3200&&g.boundingBox===null&&(g.computeBoundingBox(),g.boundingBox.max.y-g.boundingBox.min.y<.16);});}
 /* mientras se dibujan las sombras, todos usan su versión liviana: el borde de la sombra no cambia */
 const CON_SOMBRA=new Set();
-{const sm=renderer.shadowMap,normal=sm.render;sm.render=function(luces,esc_,cam){if(luces.length===0||!sm.enabled||sm.autoUpdate===false&&!sm.needsUpdate)return normal.call(sm,luces,esc_,cam);
+function sombrasLivianas(rr){const sm=rr.shadowMap,normal=sm.render;sm.render=function(luces,esc_,cam){if(luces.length===0||!sm.enabled||sm.autoUpdate===false&&!sm.needsUpdate)return normal.call(sm,luces,esc_,cam);
   const v=[];for(const ch of CON_SOMBRA)if(ch.g.visible&&ch._sh&&!ch._lj)for(const p of ch.pares){p[0].geometry=p[2];v.push(p);}
   normal.call(sm,luces,esc_,cam);for(const p of v)p[0].geometry=p[1];};}
+sombrasLivianas(renderer);
 /* ===== heroes.js ===== */
 /* Los nueve personajes humanos, hechos con las prendas de Patria Vieja y algunas propias. */
 const pinta=(P,g,c)=>P.push(rp_pinta(g,c)),cilH=(a,b,h,n=10)=>new THREE.CylinderGeometry(a,b,h,n);
@@ -1779,6 +1780,10 @@ const matPint=(map,fuego,brillo=1)=>{const m=new THREE.MeshToonMaterial({map,gra
 /* figuras realistas: la luz del juego sí las modela, con relieve y brillo propios (horno/mapas.py) */
 const REALES={lautaro:'lautaror',caupolican:'caupolicanr',janequeo:'janequeor',rodriguez:'rodriguezr',candelaria:'candelariar',huillac:'huillacr',pincoya:'pincoyar',ananuca:'ananucar',millalobo:'millalobor',alicanto:'alicantor',cherufe:'cherufer',piuchen:'piuchenr',basilisco:'basiliscor',camahueto:'camahuetor',roca:'rocar',copihue:'copihuer',cangrejo:'cangrejor',caballito:'caballitor',trentren:'trentrenr',kaikai:'kaikair',anchimallen:'anchimallenr',chonchon:'chonchonr',cuero:'cueror',carbunclo:'carbunclor',huallepen:'huallepenr',colocolo:'colocolor',guirivilo:'guirivilor'}; /* personaje: figura. Para volver a la anterior basta quitarlo de aquí (y su regla en colas.js) */
 const TONO_R={colocolo:0xb0a090,huallepen:0xa8a89c,guirivilo:0xb8a090,carbunclo:0xb8a898,trentren:'#b9b9b0',alicanto:0xb89a80,basilisco:0xb08a80,camahueto:0xb8c4b8}; /* láminas claras: se oscurecen para que no se laven con el sol */
+/* memoria del celular: las láminas se achican al cargarlas, y las que no se usan se sueltan (vuelven solas cuando hacen falta) */
+const LAMINAS=[];
+async function lamina(url){const t=await new THREE.TextureLoader().loadAsync(url);let q=t;if(LOW){const i=t.image,c=document.createElement('canvas'),k=Math.min(1,.62);c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);q=new THREE.CanvasTexture(c);t.image=null;}LAMINAS.push(q);return q;}
+const soltarLaminas=()=>{for(const t of LAMINAS)t.dispose();};
 const matReal=(map,normalMap,roughnessMap,fuego)=>{const m=new THREE.MeshStandardMaterial({map,normalMap,roughnessMap,roughness:1,metalness:0,envMapIntensity:.4});m.normalScale.set(1.1,1.1);
   m.userData.antes=s=>{CO.telaGLSL(m,s);
   /* costura: en los costados se funde la pintura del frente con la de la espalda */
@@ -1787,14 +1792,14 @@ const matReal=(map,normalMap,roughnessMap,fuego)=>{const m=new THREE.MeshStandar
   #include <opaque_fragment>`);};m.onBeforeCompile=m.userData.antes;m.customProgramCacheKey=()=>'real'+(m.userData.uTela?'t':'')+(fuego?'f':'');return m;};
 const ORDEN_H=['hips','spine','chest','head','upperarmr','lowerarmr','wristr','handr','upperarml','lowerarml','wristl','handl','upperlegr','lowerlegr','footr','upperlegl','lowerlegl','footl'];
 async function cargarFigura(k,{fuego}={}){
-  const f=REALES[k]||k,[J,img]=await Promise.all([fetch('v6/fig/'+f+'.json').then(r=>r.json()),new THREE.TextureLoader().loadAsync('v6/fig/'+f+'.jpg')]);img.colorSpace=THREE.SRGBColorSpace;img.anisotropy=4;
+  const f=REALES[k]||k,[J,img]=await Promise.all([fetch('v6/fig/'+f+'.json').then(r=>r.json()),lamina('v6/fig/'+f+'.jpg')]);img.colorSpace=THREE.SRGBColorSpace;img.anisotropy=4;
   for(const s of 'lr')J.joint['wrist'+s]=J.joint['hand'+s].map((v,i)=>v*.8+J.joint['lowerarm'+s][i]*.2);
   const root=SkeletonUtils.clone(MODELS.Vecino.scene);root.updateMatrixWorld(true);const malla=[];root.traverse(o=>{if(o.isMesh)malla.push(o);});for(const m of malla)m.removeFromParent();
   const v=new THREE.Vector3();for(const n of ORDEN_H){const b=root.getObjectByName(n);v.set(...J.joint[n]);b.parent.updateWorldMatrix(true,false);b.position.copy(b.parent.worldToLocal(v));b.updateMatrixWorld(true);}
   for(const n of ['alal','alar'])if(J.joint[n]){const b=new THREE.Bone(),c=root.getObjectByName('chest');b.name=n;c.add(b);b.position.copy(c.worldToLocal(v.set(...J.joint[n])));b.quaternion.copy(c.getWorldQuaternion(new THREE.Quaternion()).invert());b.updateMatrixWorld(true);}
   const g=geoFig(J.cuerpo);g.setAttribute('skinIndex',new THREE.BufferAttribute(b64(J.cuerpo.wi,Uint8Array),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(b64(J.cuerpo.ww,Uint8Array),4,true));
   MODELS[k]={scene:root};SUELO[k]=0;if(!DETALLADOS.includes(k))DETALLADOS.push(k);ACC[k]=[];
-  let mat;if(REALES[k]){g.setAttribute('uvB',new THREE.BufferAttribute(b64(J.cuerpo.t1,Uint16Array),2,true));g.setAttribute('mezB',new THREE.BufferAttribute(b64(J.cuerpo.mz,Uint8Array),1,true));const [n,r]=await Promise.all(['_n','_r'].map(q=>new THREE.TextureLoader().loadAsync('v6/fig/'+f+q+'.jpg')));n.anisotropy=r.anisotropy=img.anisotropy=8;mat=matReal(img,n,r,fuego&&k!=='copihue');if(TONO_R[k])mat.color.set(TONO_R[k]);}else mat=matPint(img,fuego);CO.prepararTela(k,g,mat);
+  let mat;if(REALES[k]){g.setAttribute('uvB',new THREE.BufferAttribute(b64(J.cuerpo.t1,Uint16Array),2,true));g.setAttribute('mezB',new THREE.BufferAttribute(b64(J.cuerpo.mz,Uint8Array),1,true));const [n,r]=await Promise.all(['_n','_r'].map(q=>lamina('v6/fig/'+f+q+'.jpg')));n.anisotropy=r.anisotropy=img.anisotropy=8;mat=matReal(img,n,r,fuego&&k!=='copihue');if(TONO_R[k])mat.color.set(TONO_R[k]);}else mat=matPint(img,fuego);CO.prepararTela(k,g,mat);
   const arma=J.arma&&geoFig(J.arma);if(arma)arma.setAttribute('tela',new THREE.BufferAttribute(new Float32Array(arma.attributes.position.count*4),4)); /* el arma no ondula como la ropa */
   return FIGURAS[k]={J,g,mat,root,arma};}
 /* pisar firme: las animaciones comunes dan saltos muy altos para estas piernas. Se mide el punto más bajo del cuerpo en cada momento y se baja la cadera; queda solo una parte del rebote. */
@@ -1812,7 +1817,7 @@ function aletear(ch,t,anda,golpe){const w=Math.sin(t*(2.6+anda*7));for(const {b,
 
 /* criaturas y serpientes (horno/criaturas.py): piezas sueltas que se mueven como las demás criaturas del juego */
 const CRIATURAS={};
-async function cargarCriatura(k){const f=REALES[k]||k,t=n=>new THREE.TextureLoader().loadAsync('v6/fig/'+f+n+'.jpg'),[J,img,no,ru]=await Promise.all([fetch('v6/fig/'+f+'.json').then(r=>r.json()),t(''),REALES[k]&&t('_n'),REALES[k]&&t('_r')]);img.colorSpace=THREE.SRGBColorSpace;img.anisotropy=no?8:4;
+async function cargarCriatura(k){const f=REALES[k]||k,t=n=>lamina('v6/fig/'+f+n+'.jpg'),[J,img,no,ru]=await Promise.all([fetch('v6/fig/'+f+'.json').then(r=>r.json()),t(''),REALES[k]&&t('_n'),REALES[k]&&t('_r')]);img.colorSpace=THREE.SRGBColorSpace;img.anisotropy=no?8:4;
   CRIATURAS[k]={mat:no?matReal(img,no,ru):matPint(img,k==='chonchon'?2:false,.3),partes:J.partes.map(q=>({t:q.t,v:q.v,padre:q.padre,g:geoFig({...q,t:q.t2}).scale(J.esc,J.esc,J.esc)}))};
   const C=CRIATURAS[k];if(TONO_R[k])C.mat.color.set(TONO_R[k]);const p0=C.partes[0].g;CO.prepararTela(k,p0,C.mat);if(p0.attributes.tela)for(const q of C.partes)if(!q.g.attributes.tela)q.g.setAttribute('tela',new THREE.BufferAttribute(new Float32Array(q.g.attributes.position.count*4),4)); /* sin esto las patas se separan del cuerpo */if(CO.esSerpiente(k))C.serp=CO.prepararSerpiente(k,p0);}
 /* ===== ayudantes.js ===== */
@@ -1923,5 +1928,5 @@ function mover(ch,t,anda,golpe){CO.moverTela(FIGURAS[ch.def.model]?.mat||ch,t,an
   ch.update(dt);if(ch.def.flota){ch.root.position.y=.2+.07*Math.sin(t*2.4);ch.root.rotation.x=.22*anda;}if(ch.def.nada){ch.root.position.y=(ch.def.nada===2?0:-.16)+.035*Math.sin(t*(2.4+anda*4));ch.root.rotation.set(.16*anda,Math.sin(t*(2+anda*5))*(.04+.1*anda),0);}
   if(ch.arma)alzar(ch,dt,anda);if(ch.forma){if(ch.vuelta)ch.root.rotation.y+=6.2832*suav((ch.sG-.08)/.38);golpear(ch,ch.forma,ch.sG,ch.def.nada||ch.def.flota?0:1-clamp(anda*1.4,0,1),ch.fzG);}
   if(ch.fus)fusil(ch,dt,t,anda);if(ch.alas?.length)aletear(ch,t,anda,ch.forma?suav(ch.sG/.1)*(1-suav((ch.sG-.3)/.25)):0);}
-return {CRIATURAS,GRAD_LISO,Char,crear,mover,HISTORICOS,MITOS,HEROES,AYUDANTES:typeof AYUDANTES==='undefined'?{}:AYUDANTES,tandas:typeof tandas==='undefined'?null:tandas,MODELS};
+return {soltarLaminas,sombrasLivianas,CRIATURAS,GRAD_LISO,Char,crear,mover,HISTORICOS,MITOS,HEROES,AYUDANTES:typeof AYUDANTES==='undefined'?{}:AYUDANTES,tandas:typeof tandas==='undefined'?null:tandas,MODELS};
 };

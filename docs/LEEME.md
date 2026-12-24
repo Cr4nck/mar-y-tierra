@@ -111,3 +111,8 @@ Adolescentes y mayores (quien dirige el juego, 24-12-2026). Tono y aspecto serio
 - Tren Tren, Kai Kai (sin brazos) y las criaturas de la selva en `criaturas_r.py`. En los tubos que van de atrás hacia adelante el lado del lomo es `-1`; con `1` la pintura sale al revés. Los cuadrúpedos usan `redondo=1` (anillos rectos y pecho cerrado).
 - En `cargarCriatura`, si el cuerpo tiene regla de movimiento (`tela`), las demás partes llevan `tela` en cero; si no, las patas se separan.
 - El Colocolo ahora es un gato colocolo. `guirivilo` ocupa un campamento por lado cerca del río y ataca con un coletazo (`v6/modelos.js`).
+
+### Memoria gráfica en celulares (2026-12-24)
+- Una persona vio la pantalla negra a mitad de partida. Al medir, el juego llegaba a unos 340 MB de texturas; causa más probable: el celular apagaba la imagen (no se pudo reproducir en un aparato real).
+- `lamina()` en `v6/liso.js` achica las láminas al 62 % en pantallas táctiles; `soltarLaminas()` libera las que no se usan (después de los retratos, al empezar y al volver al menú). El suelo usa 1536 en vez de 2560. Quedó en unos 115 MB. Toda figura nueva debe cargarse con `lamina()`.
+- `vigilar`, `recuperar` y `lienzoNuevo` en `v6/juego.js`: si se pierde la imagen, aviso, calidad Baja y se arma de nuevo; si no vuelve en 1,5 s, se dibuja en un lienzo nuevo.
