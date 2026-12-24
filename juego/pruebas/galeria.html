@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#8fb0c0}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<base href="/"><script src="v6/liso.js"></script><script type="module">
+import * as THREE from 'three';import * as CO from '/v6/colas.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;document.body.append(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc4d4);const camera=new THREE.PerspectiveCamera(28,innerWidth/innerHeight,.1,200);
+scene.add(new THREE.HemisphereLight(0xdfeeff,0x8a7a5a,1.6));const s=new THREE.DirectionalLight(0xfff0d8,2.6);s.position.set(4,8,7);scene.add(s);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(200,200).rotateX(-1.5708),new THREE.MeshStandardMaterial({color:0x7ea05a}));scene.add(g);
+try{const f=window.crearLiso;const L=await f(THREE,{CO,GLTFLoader,SkeletonUtils,MeshoptDecoder,renderer,scene,camera,LOW:false});window.L=L;
+const q=new URLSearchParams(location.search),T={...L.HISTORICOS,...L.MITOS,...L.HEROES,...L.AYUDANTES},n=(q.get('q')||Object.keys(L.HISTORICOS).join()).split(',');
+const lista=[];n.forEach((k,i)=>{if(!T[k])return;const c=L.HEROES[k]&&!q.get("crudo")?L.crear(k,{alta:q.has("alta")}):new L.Char(T[k]);const r=c.g;r.position.x=(i-(n.length-1)/2)*(+q.get('d')||1.9);r.rotation.y=(+q.get('r')||.25);scene.add(r);lista.push(c);if(q.has('p')||L.HEROES[k])L.mover(c,0,0,0);});
+if(q.has('gi'))lista.forEach((c,i)=>c.g.rotation.y=q.get('gi').split(',').map(Number)[i]);if(q.has('sub')){let i=0;for(const k of L.tandas.claves){scene.add(L.tandas.tanda(k).m);for(const [a,g,t] of [[0,0,.3],[1,0,.2],[0,.55,0]]){const o=new THREE.Object3D();o.position.set((i-5.5)*1.25,0,0);o.rotation.y=.35;L.tandas.pon(k,o,t,a,g);i++;}}L.tandas.volcar();window.tri=renderer.info;}
+if(q.has('p'))lista.forEach(c=>{for(let j=0;j<12;j++)L.mover(c,j*.05,+q.get('p'),0);for(let j=0;j<+(q.get('f')||5);j++)L.mover(c,.6+j*.05,+q.get('p'),1-j*.1);});
+const h=+q.get('h')||1,D=+q.get('z')||9;camera.position.set(0,h+(+q.get('y')||.6),D);camera.lookAt(0,h,0);renderer.render(scene,camera);window.info=JSON.stringify(renderer.info.render);window.listo=1;}catch(e){window.fallo=e.stack;}
+</script>

@@ -1,0 +1,9 @@
+{
+  // Un solo proyecto: entrega el juego (carpeta juego/) y las salas en línea. Plan gratis de Cloudflare.
+  "name": "mar-y-tierra",
+  "main": "servidor/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./juego" },
+  "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "SalaDO" }, { "name": "BUSCADOR", "class_name": "Buscador" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SalaDO", "Buscador"] }]
+}

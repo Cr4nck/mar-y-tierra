@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mar y Tierra: Leyendas Chilenas</title>
+<meta name="claude:search" content="Juego de batalla de equipos en 3D (tipo MOBA, cinco contra cinco) con héroes de la historia de Chile y seres de la mitología chilena y mapuche. Se elige un personaje, con la cámara desde arriba o detrás de él, se eligen cartas de mitos en cada nivel, se avanza por tres sendas con súbditos, se botan torres y se vence a la gran serpiente rival. Contra bots, con tres dificultades, en celular y computador. Estilo épico con luz de atardecer, sin sangre.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@800&family=Nunito:wght@600;800&display=swap">
+<link rel="preload" as="image" href="portada.jpg">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="cargando">
+<canvas id="escena"></canvas>
+<canvas id="encima"></canvas>
+
+<section id="carga"><i class="lam a"></i><i class="lam b"></i><header><h1>Mar <small>y</small> Tierra</h1><h2>Leyendas Chilenas</h2></header><button id="pPerfil" aria-label="Mi perfil"></button><footer><p id="cargaTx">Armando el mapa…</p><button id="entrar">Jugar</button><nav id="pBotones"><button id="pComo"></button><button id="pOpciones"></button></nav></footer></section>
+
+<section id="modo" class="paso"><header><button class="atras" aria-label="Volver"></button><h1>¿Cómo quieres jugar?</h1></header>
+  <div id="modos"><button data-m="solo"><i></i><b>Solo</b><span>Tú y nueve bots</span></button><button data-m="linea"><i></i><b>En línea</b><span>Con quienes estén conectados</span></button><button data-m="amigos"><i></i><b>Con amigos</b><span>Con un código de sala</span></button></div>
+</section>
+<section id="puesto" class="paso"><header><button class="atras" aria-label="Volver"></button><h1>Elige tu posición</h1></header>
+  <div id="pMapa"></div><div id="pLista" role="listbox" aria-label="Posiciones"></div>
+  <footer><button id="dif"></button><button id="pSigue"></button></footer>
+</section>
+<section id="menu">
+  <button id="inicio" class="atras" aria-label="Volver"></button>
+  <header><h1>Elige tu personaje</h1><b id="sReloj" aria-label="Segundos para partir">60</b><p id="sAvisos"></p></header>
+  <div id="sFila"></div>
+  <div id="sAbajo">
+    <div class="bar"><button id="sInfo"></button><button id="mEquipo"></button></div>
+    <div id="sCar"><button id="antes" class="fle" aria-label="Personaje anterior"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div id="lista" role="listbox" aria-label="Elige tu personaje"></div><button id="despues" class="fle" aria-label="Personaje siguiente"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
+    <button id="jugar">Jugar</button>
+  </div>
+</section>
+<section id="linea" class="hoja"><div class="caja"><header><h2 id="lTit"></h2><button class="cerrar" aria-label="Cerrar">×</button></header>
+  <div id="lEntrar"><button id="lCrear">Crear una sala</button><form id="lUnir"><label for="lTexto">O entra con el código que te dieron</label><input id="lTexto" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"><button>Entrar</button></form></div>
+  <div id="lSala" hidden><div id="lAbierta" hidden></div><div id="lCab"><span>Código de la sala</span><b id="lCod"></b><button id="lInvitar">Invitar</button></div><div id="lEqs"></div><p id="lTx"></p><div class="op dos"><button id="lEmpezar">Elegir personajes</button><button id="lDif"></button><button id="lSalir">Salir de la sala</button></div></div>
+  <p id="lEstado" aria-live="polite"></p></div></section>
+<section id="datosPj" class="hoja"><div class="caja"><header><h2 id="dNom"></h2><strong id="dRol"></strong><button class="cerrar" aria-label="Cerrar">×</button></header><div id="ficha"></div></div></section>
+
+<section id="hud">
+  <canvas id="mini" width="240" height="240"></canvas>
+  <button id="marca" aria-label="Ver marcador"><b id="mA">0</b><span id="reloj">0:00</span><b id="mB">0</b><span id="mios"><i id="kda">0 / 0 / 0</i><i id="subs">0</i></span></button>
+  <div id="noticias"></div>
+  <div id="arriba"><button id="bTienda" aria-label="Tus cartas"></button><button id="bMenu" aria-label="Menú"></button></div>
+  <div id="aviso" aria-live="polite"></div>
+  <div id="consejo"></div>
+  <div id="cartas"></div>
+  <div id="espera"><span>Vuelves en</span><b>5</b></div>
+  <div id="palanca"><i></i></div>
+  <div id="vida"><div id="cara"><div id="nivel">1</div></div><div class="barras"><div class="b v"><i></i><em></em><span></span></div><div class="b x"><i></i></div></div></div>
+  <div id="botones"><button id="h0" class="hab"></button><button id="h1" class="hab"></button><button id="h2" class="hab"></button><button id="h3" class="hab"></button><button id="z0" class="hab hz"></button><button id="z1" class="hab hz"></button><button id="atacar"></button><button id="volver"></button></div>
+</section>
+
+<section id="tienda" class="hoja"><div class="caja"><header><h2>Tus cartas</h2><strong id="oroT"></strong><button class="cerrar" aria-label="Cerrar">×</button></header><div id="objetos"></div></div></section>
+<section id="equipo" class="hoja"><div class="caja"><header><h2>Equipo</h2><strong id="eDe"></strong><button class="cerrar" aria-label="Cerrar">×</button></header><div id="eNums"></div><div id="ePiezas"></div><div class="op dos"><button id="eListo">Listo</button><button id="eRec">Usar el recomendado</button></div></div></section>
+<section id="perfil" class="hoja"><div class="caja"><header><h2>Mi perfil</h2><button class="cerrar" aria-label="Cerrar">×</button></header>
+  <div id="uYo"><button id="uCambia" aria-label="Cambiar imagen"><img id="uCara" alt=""><span>Cambiar</span></button><label>Tu apodo<input id="uApodo" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Escribe un apodo"></label></div><div id="uCaras" hidden></div>
+  <div id="uNums"></div><h3>Por desbloquear</h3><div id="uNuevos"></div>
+  <details><summary>Llevar mi progreso a otro celular</summary><p>Tu perfil se guarda solo en este celular y en este enlace. Con un código puedes llevarlo a otro.</p><textarea id="uCodigo" rows="2" spellcheck="false" autocomplete="off" aria-label="Código de tu progreso" placeholder="Aquí aparece o se pega el código"></textarea><p id="uTx" aria-live="polite"></p><div class="op dos"><button id="uSacar">Copiar mi código</button><button id="uTraer">Usar este código</button></div></details></div></section>
+<section id="como" class="hoja"><div class="caja"><header><h2>Cómo se juega</h2><button class="cerrar" aria-label="Cerrar">×</button></header><ol id="pasos"></ol></div></section>
+<section id="pausa" class="hoja"><div class="caja"><header><h2 id="pTit">Pausa</h2><button class="cerrar" aria-label="Cerrar">×</button></header><div class="op"><button id="pSeguir">Seguir jugando</button><button id="pCamara"></button><button id="pAuto"></button><button id="pCalidad"></button><button id="pSonido"></button><button id="pPantalla">Pantalla completa</button><button id="pSalir">Salir al inicio</button></div><div id="ayuda"></div><p id="creditos" style="font-size:13px;opacity:.75;margin:12px 0 0">Créditos: animaciones de KayKit (CC0). Esqueleto adaptado de un modelo creado con Meshy, <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>.</p></div></section>
+<section id="marcador" class="hoja"><div class="caja"><header><h2>Marcador</h2><button class="cerrar" aria-label="Cerrar">×</button></header><div id="mTabla"></div></div></section>
+<section id="final" class="hoja"><div class="caja"><h2 id="fTit"></h2><p id="fSub"></p><div id="fPremio"></div><div id="fTabla"></div><div id="fHist"></div><div class="op dos"><button id="fOtra">Jugar otra vez</button><button id="fMenu">Cambiar personaje</button></div></div></section>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script src="datos.js"></script>
+<script src="partida.js"></script>
+<script src="red/comun.js"></script>
+<script src="red/cliente.js"></script>
+<script src="v6/liso.js"></script>
+<script src="v6/natural.js"></script>
+<script src="v6/mapa.js"></script>
+<script src="v6/modelos.js"></script>
+<script src="v6/efectos.js"></script>
+<script src="iconos.js"></script>
+<script src="v6/escenario.js"></script>
+<script src="v6/juego.js"></script>
+<script type="module">
+try {
+  const T = await import('three'), de = n => import('three/addons/' + n + '.js'), [CO, a, b, c] = await Promise.all([import('./v6/colas.js'), ...['loaders/GLTFLoader', 'utils/SkeletonUtils', 'libs/meshopt_decoder.module'].map(de)]);
+  await window.iniciarJuego(T, { CO, GLTFLoader: a.GLTFLoader, SkeletonUtils: b, MeshoptDecoder: c.MeshoptDecoder, de });
+}
+catch (e) { console.error(e); document.getElementById('cargaTx').textContent = 'No se pudo cargar el juego. Revisa tu conexión y vuelve a abrirlo.'; }
+</script>
+</body>
+</html>

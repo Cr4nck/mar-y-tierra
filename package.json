@@ -1,0 +1,6 @@
+{
+  "name": "mar-y-tierra",
+  "private": true,
+  "scripts": { "probar": "node juego/pruebas/enlinea.js", "local": "wrangler dev", "publicar": "wrangler deploy" },
+  "devDependencies": { "wrangler": "4.177.0" }
+}
