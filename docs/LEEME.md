@@ -122,3 +122,8 @@ Adolescentes y mayores (quien dirige el juego, 24-12-2026). Tono y aspecto serio
 - `imagen.py` ahora se detiene si no calzan. Después de hacer cualquier figura: `node pruebas/figuras.js`.
 - Los súbditos llevan un paso más al final, `horno/calma.py`, que quita el grano fino de la pintura para que de lejos no se vean como manchas.
 - El relieve del suelo se mide leyendo la altura al lado (`pendiente` en `natural.js`), no con `dFdx`, que deja cuadritos en pantallas de celular.
+
+## Alicanto
+- No vuela: `ave:1` en `PINTADOS` (liso.js) lo hace correr pisando (`pisarAve`), con las alas plegadas (`plegar`), que solo abre al atacar.
+- `dorar` le da plumas de metal y ojos encendidos. `OJOS_A` dice dónde están los ojos en la lámina: si cambia la lámina, hay que medirlos otra vez.
+- El resplandor crece con el oro que come (`suma`, en `juego.js`).
