@@ -40,7 +40,7 @@ const CAMPEONES = {
     hab: [
       { n: 'Pluma de oro', ic: 'pluma', tx: 'Pluma brillante que atraviesa a los rivales en línea.', cd: 5.5, nivel: 1, tipo: 'proyectil', alc: 12, r: 0.9, vel: 22, pasa: true, dmg: [66, 15, 0.7] },
       { n: 'Destello', ic: 'destello', tx: 'Un brillo encandila y aturde a los rivales de una zona.', cd: 14, nivel: 2, tipo: 'area', alc: 9, r: 2.8, demora: 0.6, dmg: [55, 14, 0.5], aturde: 1.1 },
-      { n: 'Aleteo', ic: 'ala', tx: 'Bate las alas: daña cerca y sale volando más rápido.', cd: 13, nivel: 3, tipo: 'giro', r: 3.8, dmg: [50, 13, 0.45], lento: [1.2, 0.4], apoyo: { r: 0, rapido: [2, 0.35] } },
+      { n: 'Aleteo', ic: 'ala', tx: 'Bate las alas: daña cerca y sale corriendo más rápido.', cd: 13, nivel: 3, tipo: 'giro', r: 3.8, dmg: [50, 13, 0.45], lento: [1.2, 0.4], apoyo: { r: 0, rapido: [2, 0.35] } },
       { n: 'Lluvia de oro', ic: 'lluvia', tx: 'Llueven pepitas de oro sobre una zona grande.', cd: 40, nivel: 5, tipo: 'area', alc: 12, r: 5, demora: 0.7, golpes: 5, cada: 0.35, dmg: [52, 12, 0.36] } ] },
   pincoya: { pas: { n: 'Mar generoso', ic: 'ola', tx: 'Los aliados cercanos recuperan vida de a poco.', k: 'aura', v: [2.4, 0.65, 0], r: 7 },
     nombre: 'La Pincoya', origen: 'Mito de Chiloé', puesto: 4, rol: 'Sanadora', dano: 'magico', resis: 26, color: '#14a3a0', vida: 580, vidaNv: 74, fuerza: 52, fuerzaNv: 4.8, armadura: 22, vel: 6.9, alcance: 7.5, cadencia: 0.85,

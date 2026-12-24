@@ -1741,7 +1741,7 @@ PRENDAS.bigotes=K=>{for(const s of [-1,1])for(let i=0;i<3;i++)K.pon(tubo([[s*.05
 
 const HM={ojos:0x3c2214,piel:0xc4835a};
 /* pintados: salen de las láminas de quien dirige el juego */
-const PINTADOS={lautaro:{h:2.05,at:'1H_Melee_Attack_Stab',alza:-.1,sep:.16},alicanto:{h:2.05,at:'Spellcast_Shoot',sep:.2},
+const PINTADOS={lautaro:{h:2.05,at:'1H_Melee_Attack_Stab',alza:-.1,sep:.16},alicanto:{h:2.05,at:'Spellcast_Shoot',sep:.2,ave:1},
   caupolican:{h:2.26,arma:1.2,at:'1H_Melee_Attack_Chop',alza:-.25,sep:.2},janequeo:{h:1.94,at:'1H_Melee_Attack_Stab',alza:-.1,sep:.18},rodriguez:{h:2.02,at:'1H_Melee_Attack_Slice_Diagonal',sep:.12},huillac:{h:1.96,at:'Spellcast_Shoot',alza:-.12,sep:.18},
   candelaria:{h:2.0,at:'Spellcast_Shoot',fusil:1,sep:.14},ananuca:{h:1.98,arma:1.9,at:'Spellcast_Shoot',alza:-.12,sep:.18},pincoya:{h:2.0,at:'Spellcast_Shoot',alza:-.12,sep:.2},millalobo:{h:2.0,at:'1H_Melee_Attack_Stab',alza:-.1,sep:.2,nada:2}},FUEGO={roca:1,copihue:1,cherufe:1,anchimallen:2};
 /* criaturas de la selva con cuerpo de persona */
@@ -1813,7 +1813,7 @@ function charPintado(def){const F=FIGURAS[def.model],ch=Object.create(Char.proto
   root.scale.setScalar(def.h/F.J.talla);const g=new THREE.Group();g.add(root);
   Object.assign(ch,{def,root,g,som,outs:[],meshes:[],pares:[],finas:[],salta:1,nT:0,dT:0,acts:{},cur:null,curName:'',lock:0,base:'Idle',pintado:1,mixer:new THREE.AnimationMixer(root),alas:['alar','alal'].map(n=>root.getObjectByName(n)).filter(Boolean)});ch.alas=ch.alas.map((b,i)=>({b,s:i?1:-1,q:b.quaternion.clone()}));prepararBrazos(ch);ch.play('Idle');return ch;}
 const eZ=new THREE.Vector3(0,0,1),eY=new THREE.Vector3(0,1,0),qW=new THREE.Quaternion();
-function aletear(ch,t,anda,golpe){const w=Math.sin(t*(2.6+anda*7));for(const {b,s,q} of ch.alas)b.quaternion.copy(q).multiply(qW.setFromAxisAngle(eZ,s*(.1+w*(.09+.26*anda)+golpe*.75))).multiply(qW.setFromAxisAngle(eY,s*(.12+.2*anda-golpe*.5)));}
+function aletear(ch,t,anda,golpe){if(ch.def.ave)return plegar(ch,t,anda,golpe);const w=Math.sin(t*(2.6+anda*7));for(const {b,s,q} of ch.alas)b.quaternion.copy(q).multiply(qW.setFromAxisAngle(eZ,s*(.1+w*(.09+.26*anda)+golpe*.75))).multiply(qW.setFromAxisAngle(eY,s*(.12+.2*anda-golpe*.5)));}
 
 /* criaturas y serpientes (horno/criaturas.py): piezas sueltas que se mueven como las demás criaturas del juego */
 const CRIATURAS={};
@@ -1865,7 +1865,7 @@ function alzar(ch,dt,anda){const q=0;ch.alza=ch.alza===undefined||!dt?1-q:ch.alz
 const fA=new THREE.Vector3(),fB=new THREE.Vector3(),fC=new THREE.Vector3(),fD=new THREE.Vector3(),fE=new THREE.Vector3(),fP=new THREE.Vector3(),fQ=new THREE.Quaternion(),fR=new THREE.Quaternion(),fM=new THREE.Matrix4();
 const poseFusil=(x,y,p)=>({q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x.normalize(),y.normalize(),x.clone().cross(y))),p}),v3=(...a)=>new THREE.Vector3(...a);
 const CRUZADO=poseFusil(v3(-.8,.6,0),v3(.6,.8,0),v3(-.27,1.06,.36)),APUNTA=poseFusil(v3(0,1,0),v3(0,0,1),v3(-.17,1.46,.36));
-function brazoA(ch,lado,meta,polo){const R=ch.root,U=R.getObjectByName('upperarm'+lado),L=R.getObjectByName('lowerarm'+lado),W=R.getObjectByName('wrist'+lado);U.updateWorldMatrix(true,true);const pos=(o,v)=>R.worldToLocal(o.getWorldPosition(v));
+function brazoA(ch,lado,meta,polo,[n1,n2,n3]=['upperarm','lowerarm','wrist']){const R=ch.root,U=R.getObjectByName(n1+lado),L=R.getObjectByName(n2+lado),W=R.getObjectByName(n3+lado);U.updateWorldMatrix(true,true);const pos=(o,v)=>R.worldToLocal(o.getWorldPosition(v));
   pos(U,fA);const a=pos(L,fB).distanceTo(fA),b=pos(W,fC).distanceTo(fB);fD.copy(meta).sub(fA);const d=Math.min(fD.length(),(a+b)*.995);fD.normalize();const c=clamp((a*a+d*d-b*b)/(2*a*d),-1,1);fE.copy(polo).addScaledVector(fD,-polo.dot(fD)).normalize();fE.multiplyScalar(a*Math.sqrt(1-c*c)).addScaledVector(fD,a*c);
   const gira=(B,de,a2)=>{R.getWorldQuaternion(fR).invert();const w=fR.clone().multiply(B.getWorldQuaternion(new THREE.Quaternion())),pa=fR.clone().multiply(B.parent.getWorldQuaternion(new THREE.Quaternion()));fQ.setFromUnitVectors(de.normalize(),a2.normalize());ch.antes.push([B,B.quaternion.clone()]);B.quaternion.copy(pa.invert().multiply(fQ).multiply(w));B.updateWorldMatrix(false,true);};
   const codo=fA.clone().add(fE),fin=fA.clone().addScaledVector(fD,d);gira(U,fB.clone().sub(fA),fE.clone());pos(L,fB);pos(W,fC);gira(L,fC.clone().sub(fB),fin.sub(fB));}
@@ -1917,16 +1917,27 @@ function golpear(ch,L,s,quieto=1,fz=1){const R=ch.root,H=ch.hu||=Object.fromEntr
   if(p.arma&&H.handslotr)for(const m of H.handslotr.children){if(m===ch.luz)continue;const q0=m.quaternion.clone();ch.antes.push([m,q0]);R.getWorldQuaternion(gQ).invert();gR.copy(gQ).multiply(H.handslotr.getWorldQuaternion(gS)).invert();gS.setFromUnitVectors(gY,gC.set(...p.arma).normalize());m.quaternion.copy(q0).slerp(gR.multiply(gS),w);}
   /* pisar firme y dar el paso */
   const sube=quieto>.02&&!ch.def.nada&&!ch.def.flota?Math.min(loc(H.footl,gA).y,loc(H.footr,gB).y)-suelo0:0;R.position.y-=sube*R.scale.x;R.position.z+=p.av*w*fz*(.25+.75*quieto)*R.scale.x;return w;}
+/* AVE QUE CAMINA (Alicanto): no vuela. Lleva las alas plegadas contra el cuerpo y solo las abre para pegar; corre pisando, con un pie siempre en el suelo.
+   Cada pie se apoya, queda quieto en el suelo mientras el cuerpo avanza y luego se levanta hacia adelante. */
+function plegar(ch,t,anda,golpe){const p=1-golpe,re=Math.sin(t*2.2)*.02+Math.sin((ch.fase||0)*12.566)*.035*anda;for(const a of ch.alas){const {b,s,q}=a;a.p||=b.position.clone();b.position.copy(a.p);b.position.y-=.23*p;b.position.x-=Math.sign(a.p.x)*.13*p;b.quaternion.copy(q).multiply(qW.setFromAxisAngle(gX,.12*p)).multiply(qW.setFromAxisAngle(eY,s*(1.24*p-.5*golpe))).multiply(qW.setFromAxisAngle(eZ,s*(golpe*.85+re-.1*p)));}}
+const PATA=['upperleg','lowerleg','foot'],APOYO=.56,ZANCADA=.46;
+function inclinarAve(ch,t,anda){const b=n=>ch.root.getObjectByName(n),i=.05+.15*anda,ca=b('hips'),cu=b('head');ch.antes.push([ca,ca.quaternion.clone()],[cu,cu.quaternion.clone()]);ch.root.updateWorldMatrix(true,true);giraEn(ch,ca,gX,i);ca.updateWorldMatrix(false,true);giraEn(ch,cu,gX,-i*.85+Math.sin((ch.fase||0)*12.566)*.07*anda);}
+function pisarAve(ch,dt,anda){const R=ch.root,e=R.scale.x;ch.fase=((ch.fase||0)+dt*2.75*anda)%1;R.updateWorldMatrix(true,true);
+  const F=ch.pies||={};for(const l of 'lr'){const b=R.getObjectByName('foot'+l);F[l]||={p:R.worldToLocal(b.getWorldPosition(new THREE.Vector3())).add(gA.set(0,(R.position.y)/e,0)).clone(),q:R.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(b.getWorldQuaternion(new THREE.Quaternion()))};}
+  const baja=(.07+.025*Math.cos(ch.fase*12.566))*anda;R.position.y-=baja*e;R.updateWorldMatrix(true,true);
+  for(const l of 'lr'){const f=(ch.fase+(l==='l'?0:.5))%1,b=R.getObjectByName('foot'+l),pi=F[l];let z,y=0,g=0;if(f<APOYO)z=ZANCADA*(1-2*f/APOYO);else{const u=(f-APOYO)/(1-APOYO);z=-ZANCADA*Math.cos(u*Math.PI);y=.27*Math.sin(u*Math.PI);g=Math.sin(u*Math.PI*1.15)*.75;}
+    const m=pi.p.clone();m.x*=1-.25*anda;m.y+=y*anda-R.position.y/e;m.z+=(z-.02)*anda;ch.antes.push([b,b.quaternion.clone()]);brazoA(ch,l,m,v3(0,.1,-1),PATA);
+    R.getWorldQuaternion(gQ).multiply(gS.setFromAxisAngle(gX,g*anda)).multiply(pi.q);b.parent.getWorldQuaternion(gR).invert();b.quaternion.copy(gR.multiply(gQ));}}
 /* pasos: anda 0..1; golpe sube a 1 al atacar. El ataque mueve solo el torso si va caminando. */
 const PIERNAS=/^(hips|upperleg|lowerleg|foot|toes|control|knee|heel|root)/;
 function golpeDe(ch,arriba){const n=ch.def.at,k=n+(arriba?'^':'');if(!ch.acts[k]){let c=clipDe(ch.def.model,n);if(arriba)c=new THREE.AnimationClip(k,c.duration,c.tracks.filter(t=>!PIERNAS.test(t.name)));else c=c.clone();const a=ch.acts[k]=ch.mixer.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}return ch.acts[k];}
-function mover(ch,t,anda,golpe){CO.moverTela(FIGURAS[ch.def.model]?.mat||ch,t,anda,golpe,anda);const dt=clamp(t-(ch.t0??t),0,.1);ch.t0=t;const co=anda>.4&&!ch.def.nada&&!ch.def.flota;ch.play(co?'Running_A':'Idle',{fade:.14,speed:co?1.15:1});
+function mover(ch,t,anda,golpe){CO.moverTela(FIGURAS[ch.def.model]?.mat||ch,t,anda,golpe,anda);const dt=clamp(t-(ch.t0??t),0,.1);ch.t0=t;const ave=ch.def.ave,co=anda>.4&&!ch.def.nada&&!ch.def.flota&&!ave;ch.play(co?'Running_A':'Idle',{fade:.14,speed:co?1.15:1});
   /* empieza un golpe: los ataques alternan entre las formas del personaje; una habilidad trae la suya en ch.modo */
   if(golpe>(ch.g0||0)+.3){const F=FORMA[ch.def.model]||['zarpazo'],h=ch.modo;ch.modo=null;ch.nG=(ch.nG||0)+1;ch.forma=GOLPES['h_'+h]||GOLPES[F[ch.nG%F.length]];ch.fzG=h?1.15:1;ch.vuelta=h==='giro';ch.sG=h?.06:0;}
   ch.g0=golpe;if(ch.forma){ch.sG+=dt;if(ch.sG>=FIN_GOLPE)ch.forma=null;}
   if(ch.antes)for(const [b,q] of ch.antes.reverse())b.quaternion.copy(q);ch.antes=[];ch.root.position.set(0,0,0);ch.root.rotation.set(0,0,0);
   ch.update(dt);if(ch.def.flota){ch.root.position.y=.2+.07*Math.sin(t*2.4);ch.root.rotation.x=.22*anda;}if(ch.def.nada){ch.root.position.y=(ch.def.nada===2?0:-.16)+.035*Math.sin(t*(2.4+anda*4));ch.root.rotation.set(.16*anda,Math.sin(t*(2+anda*5))*(.04+.1*anda),0);}
-  if(ch.arma)alzar(ch,dt,anda);if(ch.forma){if(ch.vuelta)ch.root.rotation.y+=6.2832*suav((ch.sG-.08)/.38);golpear(ch,ch.forma,ch.sG,ch.def.nada||ch.def.flota?0:1-clamp(anda*1.4,0,1),ch.fzG);}
-  if(ch.fus)fusil(ch,dt,t,anda);if(ch.alas?.length)aletear(ch,t,anda,ch.forma?suav(ch.sG/.1)*(1-suav((ch.sG-.3)/.25)):0);}
+  if(ave)inclinarAve(ch,t,anda);if(ch.arma)alzar(ch,dt,anda);if(ch.forma){if(ch.vuelta)ch.root.rotation.y+=6.2832*suav((ch.sG-.08)/.38);golpear(ch,ch.forma,ch.sG,ch.def.nada||ch.def.flota?0:1-clamp(anda*1.4,0,1),ch.fzG);}
+  if(ave)pisarAve(ch,dt,anda);if(ch.fus)fusil(ch,dt,t,anda);if(ch.alas?.length)aletear(ch,t,anda,ch.forma?suav(ch.sG/.1)*(1-suav((ch.sG-.3)/.25)):0);}
 return {soltarLaminas,sombrasLivianas,CRIATURAS,GRAD_LISO,Char,crear,mover,HISTORICOS,MITOS,HEROES,AYUDANTES:typeof AYUDANTES==='undefined'?{}:AYUDANTES,tandas:typeof tandas==='undefined'?null:tandas,MODELS};
 };
