@@ -116,3 +116,9 @@ Adolescentes y mayores (quien dirige el juego, 24-12-2026). Tono y aspecto serio
 - Una persona vio la pantalla negra a mitad de partida. Al medir, el juego llegaba a unos 340 MB de texturas; causa más probable: el celular apagaba la imagen (no se pudo reproducir en un aparato real).
 - `lamina()` en `v6/liso.js` achica las láminas al 62 % en pantallas táctiles; `soltarLaminas()` libera las que no se usan (después de los retratos, al empezar y al volver al menú). El suelo usa 1536 en vez de 2560. Quedó en unos 115 MB. Toda figura nueva debe cargarse con `lamina()`.
 - `vigilar`, `recuperar` y `lienzoNuevo` en `v6/juego.js`: si se pierde la imagen, aviso, calidad Baja y se arma de nuevo; si no vuelve en 1,5 s, se dibuja en un lienzo nuevo.
+
+## Figuras que no se ven en el celular
+- Todos los puntos de una figura deben traer los mismos datos (`p`, `t`, `t1`, `mz`…). Si a alguno le falta uno, el computador igual la dibuja y muchos celulares no: así desaparecieron Janequeo y el guardián de roca (escudo y maza sin `t1` ni `mz`).
+- `imagen.py` ahora se detiene si no calzan. Después de hacer cualquier figura: `node pruebas/figuras.js`.
+- Los súbditos llevan un paso más al final, `horno/calma.py`, que quita el grano fino de la pintura para que de lejos no se vean como manchas.
+- El relieve del suelo se mide leyendo la altura al lado (`pendiente` en `natural.js`), no con `dFdx`, que deja cuadritos en pantallas de celular.
