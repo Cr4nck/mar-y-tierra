@@ -127,3 +127,10 @@ Adolescentes y mayores (quien dirige el juego, 24-12-2026). Tono y aspecto serio
 - No vuela: `ave:1` en `PINTADOS` (liso.js) lo hace correr pisando (`pisarAve`), con las alas plegadas (`plegar`), que solo abre al atacar.
 - `dorar` le da plumas de metal y ojos encendidos. `OJOS_A` dice dónde están los ojos en la lámina: si cambia la lámina, hay que medirlos otra vez.
 - El resplandor crece con el oro que come (`suma`, en `juego.js`).
+
+## Destello con Effekseer
+- Solo el «Destello» del Alicanto usa Effekseer (`v6/oro.js` y `efk/`). El motor (1,6 MB) se baja solo si hay un Alicanto en la partida.
+- Volver al efecto anterior: `activo: false` en `v6/oro.js`. Si el motor no carga, el juego usa el efecto anterior por su cuenta.
+- Licencia MIT: conservar `efk/LICENCIA-EFFEKSEER.txt` y la línea de los créditos en Pausa.
+- Los efectos son propios. Fuentes y cómo se arman: carpeta `prueba-effekseer/` del proyecto. `ctx.update(0)` avanza un cuadro: no llamarlo en pausa.
+- Fluidez en un celular real: sin confirmar.
